@@ -524,6 +524,7 @@ class EnergyFlowPriceCard extends LitElement {
     if (!this.hass?.connection) return;
     const cached = this._tibberPrices;
     if (cached && Date.now() - cached.fetched < 900000) return; // refresh every 15 min
+    this._tibberPrices = { data: [], ...(cached || {}), fetched: Date.now() }; // no parallel fetches
     try {
       const end = new Date(Date.now() + 2 * 86400000).toISOString();
       const res = await this.hass.connection.sendMessagePromise({
@@ -535,7 +536,18 @@ class EnergyFlowPriceCard extends LitElement {
       });
       const homes = res?.response?.prices || {};
       const data = Object.values(homes)[0] || [];
-      this._tibberPrices = { fetched: Date.now(), data };
+      // Tibber only returns prices from today 0:00 (HA time). If the chart axis starts
+      // earlier (browser in another time zone, "now" start with lookback), fill that part
+      // from the price sensor history.
+      let hist = [];
+      const t0 = Math.min(...data.map((p) => Date.parse(p.start_time ?? p.from)).filter((t) => !isNaN(t)), Infinity);
+      const axis0 = Math.min(startOfToday(), Date.now() - 13 * 3600000);
+      if (t0 > axis0) {
+        const byMin = new Map();
+        for (const p of await this._histPrices(axis0, Math.min(t0, Date.now()))) byMin.set(Math.round(p.t / 60000) * 60000, p.v);
+        hist = [...byMin].map(([t, v]) => ({ t, v })).filter((p) => p.t < t0);
+      }
+      this._tibberPrices = { fetched: Date.now(), data, hist };
       this.requestUpdate();
     } catch (e) {
       this._tibberPrices = { fetched: Date.now(), data: [], error: true };
@@ -557,6 +569,7 @@ class EnergyFlowPriceCard extends LitElement {
         if (!seen.has(t)) { seen.add(t); merged.push({ t, v: val }); }
       }
     }
+    for (const p of this._tibberPrices?.hist || []) if (!seen.has(p.t)) { seen.add(p.t); merged.push(p); }
     merged.sort((a, b) => a.t - b.t);
     const now = Date.now();
     let current = null;
@@ -939,32 +952,33 @@ class EnergyFlowPriceCard extends LitElement {
     if (span > 93 * 86400000) return [];
     let pts = c.price_use_tibber_service ? await this._tibberRange(start, end) : [];
     const firstT = pts.length ? pts[0].t : Infinity;
-    if (firstT > start + 900000) {
-      let ent = c.price_history_entity || c.price_entity || "";
-      let fixed = null;
-      if (!ent) {
-        let prefs = this._eprefs?.prefs;
-        if (!prefs) { try { prefs = await this.hass.callWS({ type: "energy/get_prefs" }); } catch (e) { prefs = null; } }
-        const g = (prefs?.energy_sources || []).find((s) => s.type === "grid");
-        const fl = g?.flow_from?.[0] || g;
-        ent = fl?.entity_energy_price || "";
-        if (!ent && fl?.number_energy_price != null) fixed = +fl.number_energy_price;
-      }
-      const until = Math.min(end, firstT);
-      let old = [];
-      if (ent) {
-        try {
-          const res = await this.hass.callApi("GET", `history/period/${new Date(start - 3600000).toISOString()}?filter_entity_id=${ent}&end_time=${encodeURIComponent(new Date(until).toISOString())}&minimal_response&no_attributes`);
-          const arr = Array.isArray(res) && res[0] ? res[0] : [];
-          old = arr.map((x) => ({ t: Date.parse(x.last_changed || x.last_updated), v: normalizePrice(parseFloat(x.state)) }))
-            .filter((x) => !isNaN(x.v) && !isNaN(x.t) && x.t < until);
-        } catch (e) { old = []; }
-      } else if (fixed != null && !isNaN(fixed)) {
-        old = [{ t: start - 1, v: fixed }];
-      }
-      pts = [...old, ...pts];
-    }
+    if (firstT > start + 900000) pts = [...(await this._histPrices(start, Math.min(end, firstT))), ...pts];
     return pts.sort((a, b) => a.t - b.t);
+  }
+
+  // price points from the recorder history of a price sensor: price_history_entity, else
+  // price_entity, else the grid price entity of the HA energy dashboard (or its fixed price)
+  async _histPrices(start, until) {
+    const c = this._config;
+    let ent = c.price_history_entity || c.price_entity || "";
+    let fixed = null;
+    if (!ent) {
+      let prefs = this._eprefs?.prefs;
+      if (!prefs) { try { prefs = await this.hass.callWS({ type: "energy/get_prefs" }); } catch (e) { prefs = null; } }
+      const g = (prefs?.energy_sources || []).find((s) => s.type === "grid");
+      const fl = g?.flow_from?.[0] || g;
+      ent = fl?.entity_energy_price || "";
+      if (!ent && fl?.number_energy_price != null) fixed = +fl.number_energy_price;
+    }
+    if (ent) {
+      try {
+        const res = await this.hass.callApi("GET", `history/period/${new Date(start - 3600000).toISOString()}?filter_entity_id=${ent}&end_time=${encodeURIComponent(new Date(until).toISOString())}&minimal_response&no_attributes`);
+        const arr = Array.isArray(res) && res[0] ? res[0] : [];
+        return arr.map((x) => ({ t: Date.parse(x.last_changed || x.last_updated), v: normalizePrice(parseFloat(x.state)) }))
+          .filter((x) => !isNaN(x.v) && !isNaN(x.t) && x.t < until);
+      } catch (e) { return []; }
+    }
+    return fixed != null && !isNaN(fixed) ? [{ t: start - 1, v: fixed }] : [];
   }
 
   _pdFor(P) {
@@ -3048,21 +3062,22 @@ class EnergyFlowPriceCard extends LitElement {
   // contiguous run of known values is drawn as a curve; a trailing gap (e.g.
   // tomorrow's prices not published yet) keeps the familiar hatched placeholder.
   _priceLineBody(slots, sc, profile, sel) {
-    let runEnd = 0;
-    while (runEnd < slots.length && slots[runEnd].v !== null) runEnd++;
-    const run = slots.slice(0, runEnd);
-
+    // every contiguous stretch of known prices becomes its own line piece (slots without a
+    // price, e.g. before the first Tibber price when the browser runs in another time zone,
+    // simply leave a gap instead of hiding the whole line)
     const n = Math.max(1, slots.length - 1);
-    const pts = run.map((s, i) => ({
-      x: (i / n) * 100,
-      y: 100 - Math.max(0, Math.min(100, sc.fr(s.v) * 100)),
-    }));
-
-    const pathD = pts.length ? catmullRomToBezierPath(pts) : "";
+    const segs = [];
+    let cur = null;
+    slots.forEach((s, i) => {
+      if (s.v === null) { cur = null; return; }
+      if (!cur) { cur = []; segs.push(cur); }
+      cur.push({ x: (i / n) * 100, y: 100 - Math.max(0, Math.min(100, sc.fr(s.v) * 100)) });
+    });
+    const run = slots.filter((s) => s.v !== null);
     const yBase = (100 - sc.fr(Math.max(sc.lo, Math.min(sc.hi, 0))) * 100).toFixed(2);
-    const areaD = pathD && pts.length > 1
-      ? `${pathD} L${pts[pts.length - 1].x.toFixed(2)},${yBase} L${pts[0].x.toFixed(2)},${yBase} Z`
-      : "";
+    const pathD = segs.map((pts) => pts.length > 1 ? catmullRomToBezierPath(pts) : `M${pts[0].x.toFixed(2)},${pts[0].y.toFixed(2)} h0.01`).join(" ");
+    const areaD = segs.filter((pts) => pts.length > 1)
+      .map((pts) => `${catmullRomToBezierPath(pts)} L${pts[pts.length - 1].x.toFixed(2)},${yBase} L${pts[0].x.toFixed(2)},${yBase} Z`).join(" ");
 
     let stroke = profile.line_color || "#7dd3fc";
     let fill = "none";
@@ -3366,8 +3381,8 @@ class EnergyFlowPriceCard extends LitElement {
 
 customElements.define("energy-flow-price-card", EnergyFlowPriceCard);
 
-window.__EFPC_VERSION = "1.32.3";
-console.info("%c HA Energy Flow Card %c v1.32.3 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
+window.__EFPC_VERSION = "1.32.4";
+console.info("%c HA Energy Flow Card %c v1.32.4 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
 
 window.customCards = window.customCards || [];
 window.customCards.push({

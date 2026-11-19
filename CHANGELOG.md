@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.32.4
+- Fix: Preisgraph (Linienprofile) fehlte, wenn der Browser in einer anderen Zeitzone als Home Assistant läuft – der Tibber-Dienst liefert erst ab 0 Uhr HA-Zeit, und die Linie wurde nur gezeichnet, wenn der erste Zeitpunkt der Achse einen Preis hatte. Lücken werden jetzt übersprungen und der Anfang aus dem Verlauf des Preis-Sensors ergänzt.
+
 ## v1.32.3
 - Fix: Kosten für vergangene Tage. Der Tibber-Dienst liefert nur Preise ab heute; ältere Stunden werden jetzt aus dem Verlauf eines Preis-Sensors ergänzt (neue Option `price_history_entity`, sonst `price_entity`, sonst der Strompreis des HA-Energie-Dashboards bzw. dessen Festpreis).
 
