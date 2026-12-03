@@ -113,6 +113,7 @@ const DEFAULTS = {
   battery_ring: true, // false = plain square icon like the other nodes, instead of the SoC ring
   car_ring: true,     // false = plain square icon; ring tracks whichever car is currently shown
   use_visual_layout: false, // true = show a house photo behind the flow diagram instead of abstract wires
+  icon_shape: "square",   // "square" (rounded squares) | "round" (circles, Bubble Card style)
   reduce_effects: false, // true = drop the neon glow filter / text-shadow, for weaker-GPU devices
   wire_style: "dashed", // "dashed" (flowing dashes, current look) | "neon" (solid glowing line)
   price_stops: DEFAULT_PRICE_STOPS,
@@ -269,6 +270,9 @@ const TRANSLATIONS = {
     ed_battery_ring: "Battery icon as a ring (off = square, like the other icons)",
     ed_car_ring: "Car icon as a ring (off = square, like the other icons)",
     ed_visual_layout: "Use visual layout (house photo instead of abstract wires)",
+    ed_icon_shape: "Icon shape",
+    ed_icon_shape_square: "Square (rounded)",
+    ed_icon_shape_round: "Round (Bubble Card style)",
     ed_reduce_effects: "Reduce effects (no neon glow, no text shadow) – for weaker devices",
     ed_wire_style: "Flow line style",
     ed_wire_style_dashed: "Dashed (current)",
@@ -543,6 +547,9 @@ const TRANSLATIONS = {
     ed_battery_ring: "Accu-icoon als cirkel (uit = vierkant, zoals de andere iconen)",
     ed_car_ring: "Auto-icoon als cirkel (uit = vierkant, zoals de andere iconen)",
     ed_visual_layout: "Gebruik visuele weergave (huisfoto in plaats van abstracte lijnen)",
+    ed_icon_shape: "Vorm van de iconen",
+    ed_icon_shape_square: "Vierkant (afgerond)",
+    ed_icon_shape_round: "Rond (Bubble Card-stijl)",
     ed_reduce_effects: "Effecten beperken (geen neon-gloed / tekstschaduw) — voor toestellen met een zwakkere GPU",
     ed_wire_style: "Stijl flow-lijnen",
     ed_wire_style_dashed: "Gestippeld (huidig)",
@@ -641,6 +648,9 @@ const TRANSLATIONS = {
     ed_battery_ring: "Akku-Symbol als Ring (aus = quadratisch, wie die anderen Symbole)",
     ed_car_ring: "Auto-Symbol als Ring (aus = quadratisch, wie die anderen Symbole)",
     ed_visual_layout: "Visuelle Ansicht verwenden (Hausfoto statt abstrakter Linien)",
+    ed_icon_shape: "Form der Symbole",
+    ed_icon_shape_square: "Eckig (abgerundet)",
+    ed_icon_shape_round: "Rund (Bubble-Card-Stil)",
     ed_reduce_effects: "Effekte reduzieren (kein Neon-Leuchten, kein Textschatten) – für schwächere Geräte",
     ed_wire_style: "Stil der Flusslinien",
     ed_wire_style_dashed: "Gestrichelt (aktuell)",
@@ -1323,6 +1333,12 @@ class EnergyFlowPriceCardEditor extends LitElement {
             <select .value=${this._config.wire_style ?? "dashed"} @change=${(e) => this._emit({ ...this._config, wire_style: e.target.value })}>
               <option value="dashed">${T("ed_wire_style_dashed")}</option>
               <option value="neon">${T("ed_wire_style_neon")}</option>
+            </select>
+          </label>
+          <label class="sel-row">
+            <span>${T("ed_icon_shape")}</span>
+            <select @change=${(e) => this._emit({ ...this._config, icon_shape: e.target.value })}>
+              ${["square", "round"].map((v) => html`<option value=${v} ?selected=${(this._config.icon_shape ?? "square") === v}>${T("ed_icon_shape_" + v)}</option>`)}
             </select>
           </label>
           <ha-formfield label=${T("ed_reduce_effects")}>
@@ -2330,7 +2346,7 @@ class EnergyFlowPriceCard extends LitElement {
   render() {
     if (!this._config || !this.hass) return nothing;
     return html`
-      <ha-card>
+      <ha-card class=${this._config.icon_shape === "round" ? "round-ic" : ""}>
         <div class="stack">
           ${this._config.date_selection === "card" ? this._renderDateBar() : nothing}
           ${this._config.show_flow ? this._renderFlow() : nothing}
@@ -4857,6 +4873,7 @@ class EnergyFlowPriceCard extends LitElement {
   static get styles() {
     return css`
       ha-card { padding: 12px; }
+      ha-card.round-ic .node .ic, ha-card.round-ic .devitem .ic, ha-card.round-ic .huis .ic, ha-card.round-ic .node-car .ic { border-radius: 50%; border-color: transparent !important; }
       .stack { display: flex; flex-direction: column; gap: 12px; }
       .flowwrap { position: relative; }
       .flowwrap.past .val, .flowwrap.past .sub { display: none; }
@@ -5092,8 +5109,8 @@ class EnergyFlowPriceCard extends LitElement {
 
 customElements.define("energy-flow-price-card", EnergyFlowPriceCard);
 
-window.__EFPC_VERSION = "1.32.4";
-console.info("%c HA Energy Flow Card %c v1.32.4 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
+window.__EFPC_VERSION = "1.33.0";
+console.info("%c HA Energy Flow Card %c v1.33.0 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
 
 window.customCards = window.customCards || [];
 window.customCards.push({

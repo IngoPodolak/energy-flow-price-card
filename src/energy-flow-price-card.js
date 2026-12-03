@@ -619,7 +619,7 @@ class EnergyFlowPriceCard extends LitElement {
   render() {
     if (!this._config || !this.hass) return nothing;
     return html`
-      <ha-card>
+      <ha-card class=${this._config.icon_shape === "round" ? "round-ic" : ""}>
         <div class="stack">
           ${this._config.date_selection === "card" ? this._renderDateBar() : nothing}
           ${this._config.show_flow ? this._renderFlow() : nothing}
@@ -3146,6 +3146,7 @@ class EnergyFlowPriceCard extends LitElement {
   static get styles() {
     return css`
       ha-card { padding: 12px; }
+      ha-card.round-ic .node .ic, ha-card.round-ic .devitem .ic, ha-card.round-ic .huis .ic, ha-card.round-ic .node-car .ic { border-radius: 50%; border-color: transparent !important; }
       .stack { display: flex; flex-direction: column; gap: 12px; }
       .flowwrap { position: relative; }
       .flowwrap.past .val, .flowwrap.past .sub { display: none; }
@@ -3381,8 +3382,8 @@ class EnergyFlowPriceCard extends LitElement {
 
 customElements.define("energy-flow-price-card", EnergyFlowPriceCard);
 
-window.__EFPC_VERSION = "1.32.4";
-console.info("%c HA Energy Flow Card %c v1.32.4 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
+window.__EFPC_VERSION = "1.33.0";
+console.info("%c HA Energy Flow Card %c v1.33.0 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
 
 window.customCards = window.customCards || [];
 window.customCards.push({

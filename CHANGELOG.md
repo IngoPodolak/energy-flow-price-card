@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.33.0
+- Neu: Option „Form der Symbole“ (`icon_shape: round`) – runde Symbole im Bubble-Card-Stil statt abgerundeter Quadrate.
+
 ## v1.32.4
 - Fix: Preisgraph (Linienprofile) fehlte, wenn der Browser in einer anderen Zeitzone als Home Assistant läuft – der Tibber-Dienst liefert erst ab 0 Uhr HA-Zeit, und die Linie wurde nur gezeichnet, wenn der erste Zeitpunkt der Achse einen Preis hatte. Lücken werden jetzt übersprungen und der Anfang aus dem Verlauf des Preis-Sensors ergänzt.
 

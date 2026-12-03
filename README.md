@@ -106,6 +106,7 @@ display_zero: false          # true = empty branches (and idle car charger) stay
 battery_ring: true            # false = plain square battery icon instead of the SoC ring
 car_ring: true                # false = plain square car icon instead of the SoC ring (ring tracks the shown car)
 use_visual_layout: false     # true = show a house photo behind the flow diagram instead of abstract wires
+icon_shape: round           # optional: runde Symbole (Bubble-Card-Stil)
 reduce_effects: false        # true = drop the neon glow filter / text-shadow, for weaker-GPU devices (editor shows this under visual layout)
 wire_style: dashed           # "dashed" (flowing dashes, current look) | "neon" (green base line, glowing pulse sweeps through)
 price_hours: 24              # 8 to 48

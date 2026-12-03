@@ -418,6 +418,12 @@ class EnergyFlowPriceCardEditor extends LitElement {
               <option value="neon">${T("ed_wire_style_neon")}</option>
             </select>
           </label>
+          <label class="sel-row">
+            <span>${T("ed_icon_shape")}</span>
+            <select @change=${(e) => this._emit({ ...this._config, icon_shape: e.target.value })}>
+              ${["square", "round"].map((v) => html`<option value=${v} ?selected=${(this._config.icon_shape ?? "square") === v}>${T("ed_icon_shape_" + v)}</option>`)}
+            </select>
+          </label>
           <ha-formfield label=${T("ed_reduce_effects")}>
             <ha-switch .checked=${this._config.reduce_effects === true} @change=${(e) => this._toggle("reduce_effects", e)}></ha-switch>
           </ha-formfield>
