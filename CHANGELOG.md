@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.33.1
+- Fix: Beschriftungen der Schalter im Editor fehlten mit neueren Home-Assistant-Versionen (ha-formfield wird nicht mehr bereitgestellt). Alle 20 Schalter haben jetzt eine eigene Beschriftung, ein Klick auf den Text schaltet mit um.
+
 ## v1.33.0
 - Neu: Option „Form der Symbole“ (`icon_shape: round`) – runde Symbole im Bubble-Card-Stil statt abgerundeter Quadrate.
 

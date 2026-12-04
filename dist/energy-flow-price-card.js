@@ -1103,9 +1103,7 @@ class EnergyFlowPriceCardEditor extends LitElement {
         </label>
         ${mode === "single" ? html`
           ${this._entity(single, T(`ed_${kind}_single${sfx}`), energy ? ["sensor"] : undefined)}
-          <ha-formfield label=${T(`ed_${kind}_invert`)}>
-            <ha-switch .checked=${c[invKey] === true} @change=${(e) => this._toggle(invKey, e)}></ha-switch>
-          </ha-formfield>` : html`
+          <div class="sw-row"><ha-switch .checked=${c[invKey] === true} @change=${(e) => this._toggle(invKey, e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T(`ed_${kind}_invert`)}</span></div>` : html`
           ${this._entity(pos, T(`ed_${kind}_pos${sfx}`), energy ? ["sensor"] : undefined)}
           ${this._entity(neg, T(`ed_${kind}_neg${sfx}`), energy ? ["sensor"] : undefined)}`}
       </div>`;
@@ -1264,30 +1262,18 @@ class EnergyFlowPriceCardEditor extends LitElement {
       <div class="root">
         <div class="section">
           <div class="head">${T("ed_display")}</div>
-          <ha-formfield label=${T("ed_show_flow")}>
-            <ha-switch .checked=${showFlow} @change=${(e) => this._toggle("show_flow", e)}></ha-switch>
-          </ha-formfield>
-          <ha-formfield label=${T("ed_show_price")}>
-            <ha-switch .checked=${showPrice} @change=${(e) => this._toggle("show_price", e)}></ha-switch>
-          </ha-formfield>
-          <ha-formfield label=${T("ed_display_zero")}>
-            <ha-switch .checked=${displayZero} @change=${(e) => this._toggle("display_zero", e)}></ha-switch>
-          </ha-formfield>
+          <div class="sw-row"><ha-switch .checked=${showFlow} @change=${(e) => this._toggle("show_flow", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_show_flow")}</span></div>
+          <div class="sw-row"><ha-switch .checked=${showPrice} @change=${(e) => this._toggle("show_price", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_show_price")}</span></div>
+          <div class="sw-row"><ha-switch .checked=${displayZero} @change=${(e) => this._toggle("display_zero", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_display_zero")}</span></div>
           <label class="sel-row">
             <span>${T("ed_flow_min_power")}</span>
             <span class="numwrap"><input class="num" type="number" min="0" step="1" .value=${String(this._config.flow_min_power ?? 5)}
               @change=${(e) => { const v = parseFloat(e.target.value); this._emit({ ...this._config, flow_min_power: isNaN(v) ? 5 : Math.max(0, v) }); }} /> W</span>
           </label>
           <div class="note">${T("ed_flow_min_power_note")}</div>
-          <ha-formfield label=${T("ed_battery_ring")}>
-            <ha-switch .checked=${this._config.battery_ring !== false} @change=${(e) => this._toggle("battery_ring", e)}></ha-switch>
-          </ha-formfield>
-          <ha-formfield label=${T("ed_car_ring")}>
-            <ha-switch .checked=${this._config.car_ring !== false} @change=${(e) => this._toggle("car_ring", e)}></ha-switch>
-          </ha-formfield>
-          <ha-formfield label=${T("ed_visual_layout")}>
-            <ha-switch .checked=${this._config.use_visual_layout === true} @change=${(e) => this._toggle("use_visual_layout", e)}></ha-switch>
-          </ha-formfield>
+          <div class="sw-row"><ha-switch .checked=${this._config.battery_ring !== false} @change=${(e) => this._toggle("battery_ring", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_battery_ring")}</span></div>
+          <div class="sw-row"><ha-switch .checked=${this._config.car_ring !== false} @change=${(e) => this._toggle("car_ring", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_car_ring")}</span></div>
+          <div class="sw-row"><ha-switch .checked=${this._config.use_visual_layout === true} @change=${(e) => this._toggle("use_visual_layout", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_visual_layout")}</span></div>
           ${this._config.use_visual_layout === true ? html`
             <div class="subblock">
               <div class="slider-row">
@@ -1341,9 +1327,7 @@ class EnergyFlowPriceCardEditor extends LitElement {
               ${["square", "round"].map((v) => html`<option value=${v} ?selected=${(this._config.icon_shape ?? "square") === v}>${T("ed_icon_shape_" + v)}</option>`)}
             </select>
           </label>
-          <ha-formfield label=${T("ed_reduce_effects")}>
-            <ha-switch .checked=${this._config.reduce_effects === true} @change=${(e) => this._toggle("reduce_effects", e)}></ha-switch>
-          </ha-formfield>
+          <div class="sw-row"><ha-switch .checked=${this._config.reduce_effects === true} @change=${(e) => this._toggle("reduce_effects", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_reduce_effects")}</span></div>
           <label class="sel-row">
             <span>${T("ed_date_selection")}</span>
             <select @change=${(e) => this._emit({ ...this._config, date_selection: e.target.value })}>
@@ -1365,9 +1349,7 @@ class EnergyFlowPriceCardEditor extends LitElement {
         <div class="section">
           <div class="head">${T("ed_entities")}</div>
           <div class="note">${T("ed_home_note")}</div>
-          <ha-formfield label=${T("ed_price_tibber_service")}>
-            <ha-switch .checked=${useTibberService} @change=${(e) => this._toggle("price_use_tibber_service", e)}></ha-switch>
-          </ha-formfield>
+          <div class="sw-row"><ha-switch .checked=${useTibberService} @change=${(e) => this._toggle("price_use_tibber_service", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_price_tibber_service")}</span></div>
           <div class="note">${T("ed_price_tibber_service_note")}</div>
           ${this._srcBlock("grid", false)}
           ${this._srcBlock("battery", false)}
@@ -1385,15 +1367,9 @@ class EnergyFlowPriceCardEditor extends LitElement {
 
         <div class="section">
           <div class="head">${T("ed_daily")}</div>
-          <ha-formfield label=${T("ed_show_daily")}>
-            <ha-switch .checked=${this._config.show_daily_energy !== false} @change=${(e) => this._toggle("show_daily_energy", e)}></ha-switch>
-          </ha-formfield>
-          <ha-formfield label=${T("ed_show_ratios")}>
-            <ha-switch .checked=${this._config.show_ratios !== false} @change=${(e) => this._toggle("show_ratios", e)}></ha-switch>
-          </ha-formfield>
-          <ha-formfield label=${T("ed_home_costs")}>
-            <ha-switch .checked=${this._config.home_show_costs !== false} @change=${(e) => this._toggle("home_show_costs", e)}></ha-switch>
-          </ha-formfield>
+          <div class="sw-row"><ha-switch .checked=${this._config.show_daily_energy !== false} @change=${(e) => this._toggle("show_daily_energy", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_show_daily")}</span></div>
+          <div class="sw-row"><ha-switch .checked=${this._config.show_ratios !== false} @change=${(e) => this._toggle("show_ratios", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_show_ratios")}</span></div>
+          <div class="sw-row"><ha-switch .checked=${this._config.home_show_costs !== false} @change=${(e) => this._toggle("home_show_costs", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_home_costs")}</span></div>
           ${this._config.show_daily_energy !== false ? html`
             <div class="note">${T("ed_daily_note")}</div>
             ${this._entity("energy_solar", T("ed_energy_solar"), ["sensor"])}
@@ -1403,13 +1379,9 @@ class EnergyFlowPriceCardEditor extends LitElement {
 
         <div class="section">
           <div class="head">${T("ed_forecast")}</div>
-          <ha-formfield label=${T("ed_forecast_show")}>
-            <ha-switch .checked=${this._config.solar_forecast !== false} @change=${(e) => this._toggle("solar_forecast", e)}></ha-switch>
-          </ha-formfield>
+          <div class="sw-row"><ha-switch .checked=${this._config.solar_forecast !== false} @change=${(e) => this._toggle("solar_forecast", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_forecast_show")}</span></div>
           ${this._config.solar_forecast !== false ? html`
-            <ha-formfield label=${T("ed_forecast_node")}>
-              <ha-switch .checked=${this._config.solar_forecast_node !== false} @change=${(e) => this._toggle("solar_forecast_node", e)}></ha-switch>
-            </ha-formfield>` : nothing}
+            <div class="sw-row"><ha-switch .checked=${this._config.solar_forecast_node !== false} @change=${(e) => this._toggle("solar_forecast_node", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_forecast_node")}</span></div>` : nothing}
           ${this._config.solar_forecast !== false ? this._forecastSources() : nothing}
           <div class="note">${T("ed_forecast_note")}</div>
         </div>
@@ -1543,21 +1515,11 @@ class EnergyFlowPriceCardEditor extends LitElement {
               <input type="range" min="1" max="12" step="1" .value=${lookbackHours}
                 @input=${(e) => this._emit({ ...this._config, price_lookback_hours: parseInt(e.target.value, 10) })} />
             </div>` : nothing}
-          <ha-formfield label=${T("ed_relative_hours")}>
-            <ha-switch .checked=${this._config.price_relative_hours === true} @change=${(e) => this._toggle("price_relative_hours", e)}></ha-switch>
-          </ha-formfield>
-          <ha-formfield label=${T("ed_price_costs")}>
-            <ha-switch .checked=${this._config.price_show_costs !== false} @change=${(e) => this._toggle("price_show_costs", e)}></ha-switch>
-          </ha-formfield>
-          <ha-formfield label=${T("ed_price_axis_auto")}>
-            <ha-switch .checked=${this._config.price_axis_auto !== false} @change=${(e) => this._toggle("price_axis_auto", e)}></ha-switch>
-          </ha-formfield>
-          <ha-formfield label=${T("ed_price_minmax")}>
-            <ha-switch .checked=${this._config.price_show_minmax === true} @change=${(e) => this._toggle("price_show_minmax", e)}></ha-switch>
-          </ha-formfield>
-          <ha-formfield label=${T("ed_day_marker")}>
-            <ha-switch .checked=${this._config.price_show_day_marker === true} @change=${(e) => this._toggle("price_show_day_marker", e)}></ha-switch>
-          </ha-formfield>
+          <div class="sw-row"><ha-switch .checked=${this._config.price_relative_hours === true} @change=${(e) => this._toggle("price_relative_hours", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_relative_hours")}</span></div>
+          <div class="sw-row"><ha-switch .checked=${this._config.price_show_costs !== false} @change=${(e) => this._toggle("price_show_costs", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_price_costs")}</span></div>
+          <div class="sw-row"><ha-switch .checked=${this._config.price_axis_auto !== false} @change=${(e) => this._toggle("price_axis_auto", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_price_axis_auto")}</span></div>
+          <div class="sw-row"><ha-switch .checked=${this._config.price_show_minmax === true} @change=${(e) => this._toggle("price_show_minmax", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_price_minmax")}</span></div>
+          <div class="sw-row"><ha-switch .checked=${this._config.price_show_day_marker === true} @change=${(e) => this._toggle("price_show_day_marker", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_day_marker")}</span></div>
         </div>
 
         <div class="section">
@@ -1597,9 +1559,7 @@ class EnergyFlowPriceCardEditor extends LitElement {
             </select>
           </label>
           <div class="note">${T("ed_chart_tabs_note")}</div>
-          <ha-formfield label=${T("ed_chart_auto_scroll")}>
-            <ha-switch .checked=${this._config.chart_auto_scroll === true} @change=${(e) => this._toggle("chart_auto_scroll", e)}></ha-switch>
-          </ha-formfield>
+          <div class="sw-row"><ha-switch .checked=${this._config.chart_auto_scroll === true} @change=${(e) => this._toggle("chart_auto_scroll", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_chart_auto_scroll")}</span></div>
           ${this._config.chart_auto_scroll === true ? html`
             <div class="slider-row">
               <span>${T("ed_chart_scroll_interval")}: <b>${this._config.chart_scroll_interval ?? 8}s</b></span>
@@ -1681,6 +1641,9 @@ class EnergyFlowPriceCardEditor extends LitElement {
       .color input[type="color"] { width: 42px; height: 28px; border: none; background: none; cursor: pointer; }
       .slider-row { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
       .slider-row input[type="range"] { width: 100%; }
+      .sw-row { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+      .sw-row ha-switch { flex: none; }
+      .sw-lbl { font-size: 14px; color: var(--primary-text-color); cursor: pointer; line-height: 1.3; }
       .sel-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
       .sel-row select { padding: 6px 8px; border-radius: 6px; border: 1px solid var(--divider-color); background: var(--card-background-color); color: var(--primary-text-color); }
       .carblock { border: 1px solid var(--divider-color); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
@@ -5109,8 +5072,8 @@ class EnergyFlowPriceCard extends LitElement {
 
 customElements.define("energy-flow-price-card", EnergyFlowPriceCard);
 
-window.__EFPC_VERSION = "1.33.0";
-console.info("%c HA Energy Flow Card %c v1.33.0 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
+window.__EFPC_VERSION = "1.33.1";
+console.info("%c HA Energy Flow Card %c v1.33.1 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
 
 window.customCards = window.customCards || [];
 window.customCards.push({
