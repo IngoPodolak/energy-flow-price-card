@@ -1,5 +1,5 @@
 import { LitElement, html, css, nothing } from "lit";
-import { DEFAULTS, DEFAULT_PRICE_STOPS, PRICE_PROFILES, renderIcon, DEVICE_PRESETS, DEFAULT_ANCHORS, HISTORY_RANGES } from "./constants.js";
+import { HA_DESIGN, DEFAULTS, DEFAULT_PRICE_STOPS, PRICE_PROFILES, renderIcon, DEVICE_PRESETS, DEFAULT_ANCHORS, HISTORY_RANGES } from "./constants.js";
 import { t, resolveLang, SUPPORTED_LANGS } from "./translations.js";
 
 function cleanDeviceName(n) {
@@ -402,6 +402,12 @@ class EnergyFlowPriceCardEditor extends LitElement {
             <select .value=${this._config.wire_style ?? "dashed"} @change=${(e) => this._emit({ ...this._config, wire_style: e.target.value })}>
               <option value="dashed">${T("ed_wire_style_dashed")}</option>
               <option value="neon">${T("ed_wire_style_neon")}</option>
+            </select>
+          </label>
+          <label class="sel-row">
+            <span>Design</span>
+            <select @change=${(e) => this._emit({ ...this._config, design: e.target.value })}>
+              ${HA_DESIGN.options(resolveLang(this._config?.language, this.hass)).map((o) => html`<option value=${o.value} ?selected=${(this._config.design ?? "auto") === o.value}>${o.label}</option>`)}
             </select>
           </label>
           <label class="sel-row">

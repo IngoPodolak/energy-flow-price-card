@@ -27,6 +27,7 @@ def strip_modules(code: str) -> str:
     code = re.sub(r'^import[^\n]*;\s*$', "", code, flags=re.M)
     # "export const X" / "export function f" -> plain declarations
     code = re.sub(r'^export\s+(?=(const|let|function|class)\b)', "", code, flags=re.M)
+    code = re.sub(r'^export \{[^\n]*\};\s*$', "", code, flags=re.M)
     return code
 
 

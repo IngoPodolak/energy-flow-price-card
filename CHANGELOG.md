@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.34.0
+- Neu: Designs: Die Karte folgt dem Stil-Umschalter (`hc-style-card`) und lässt sich im Editor einzeln einstellen: Dunkel, Hell, OLED, Smart Mirror, Frosted Glass, Frosted Hell, Liquid Glass, Window Glow (`design:`).
+
 ## v1.33.1
 - Fix: Beschriftungen der Schalter im Editor fehlten mit neueren Home-Assistant-Versionen (ha-formfield wird nicht mehr bereitgestellt). Alle 20 Schalter haben jetzt eine eigene Beschriftung, ein Klick auf den Text schaltet mit um.
 
