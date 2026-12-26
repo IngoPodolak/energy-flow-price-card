@@ -3383,7 +3383,7 @@ class EnergyFlowPriceCard extends LitElement {
 
 customElements.define("energy-flow-price-card", EnergyFlowPriceCard);
 
-window.__EFPC_VERSION = "1.35.0";
+window.__EFPC_VERSION = "1.35.1";
 console.info("%c HA Energy Flow Card %c v1.34.0 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
 
 window.customCards = window.customCards || [];

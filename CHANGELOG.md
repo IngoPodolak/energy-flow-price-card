@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.35.1
+
+- Liquid Glass ist jetzt klares Glas mit hellem Rand und Lichtbrechung, wie auf dem iPhone. Die Verzerrung am Rand zeigen nur Browser auf Chrome-Basis
+
 ## v1.35.0
 
 - Designs sehen in allen Karten gleich aus und lassen sich zentral umschalten, in den Rondo-Einstellungen oder mit dem Stil-Umschalter. Die Karte funktioniert weiterhin allein (`design:`)
