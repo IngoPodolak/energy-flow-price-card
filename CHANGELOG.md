@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.35.0
+
+- Designs sehen in allen Karten gleich aus und lassen sich zentral umschalten, in den Rondo-Einstellungen oder mit dem Stil-Umschalter. Die Karte funktioniert weiterhin allein (`design:`)
+
 ## v1.34.0
 - Neu: Designs: Die Karte folgt dem Stil-Umschalter (`hc-style-card`) und lässt sich im Editor einzeln einstellen: Dunkel, Hell, OLED, Smart Mirror, Frosted Glass, Frosted Hell, Liquid Glass, Window Glow (`design:`).
 
