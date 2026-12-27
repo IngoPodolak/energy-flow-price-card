@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.1.1
+
+- Die empfohlenen Startzeiten stehen nur noch auf der Preis-Seite auf der Kurve, nicht mehr in der Übersicht.
+
 ## v2.1.0
 
 Alles beim Aufbau „Modern“:

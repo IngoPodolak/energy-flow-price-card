@@ -1418,7 +1418,7 @@ const MODERN = (() => {
       const parts = [[x.self, PV], [x.B.pos, BAT], [x.G.pos, IN], [x.G.neg, OUT]], rate = (v, b) => (hourly ? v / ((Math.min(b.e, Math.max(b.t + 300000, x.past ? b.e : x.now)) - b.t) / HOUR) : v), useB = on("use"), sunBars = on("sun") && !hourly && !all;
       const top = Math.max(0.3, ...(useB ? bu.map((b, i) => rate(sum(parts.map((p) => p[0][i])), b)) : [0]), ...(sunBars ? x.S : [0]), ...(on("sun") && hourly ? sun.map((v) => v || 0) : [0]), ...(on("fc") || topic === "sun" ? d.fc.map((p) => p.v / 1000) : [0]));
       const kMax = [0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 60, 80, 100, 150, 200, 300, 500, 800, 1200].find((s) => s >= top) ?? Math.ceil(top), K = (v) => B - (v / kMax) * ih * (all ? 0.8 : 0.96), Z = (v) => B - (v / 100) * ih * 0.96, hasK = useB || on("sun") || topic === "sun" || on("fc"), unit = hourly ? "kW" : "kWh";
-      const plans = hasP && hourly && !x.past && to > x.now ? this._mMarks(x).filter((p) => p.t < to && p.e > from) : [];
+      const plans = opt.marks && hasP && hourly && !x.past && to > x.now ? this._mMarks(x).filter((p) => p.t < to && p.e > from) : [];
       const at = (a, i) => { if (i == null || !d.fn) return null; const v = a.slice(Math.max(0, Math.floor((cells[i][0] - from) / fs)), Math.max(1, Math.round((cells[i][1] - from) / fs))).filter((q) => q != null); return v.length ? sum(v) / v.length : null; };
       const bi = sel == null ? null : bu.findIndex((b) => mid(sel) >= b.t && mid(sel) < b.e), live = hourly && sel != null && sel === cur, clock = (t) => df(L, new Date(t), { hour: "2-digit", minute: "2-digit" });
       const lab = (i) => (hourly ? `${day0(cells[i][0]) === day0() ? "" : `${df(L, new Date(cells[i][0]), { weekday: "short" })} `}${clock(cells[i][0])}` : df(L, new Date(cells[i][0]), x.e.period === "month" ? { month: "long", year: "numeric" } : { weekday: "short", day: "numeric", month: "short" }));
@@ -1617,7 +1617,7 @@ const MODERN = (() => {
       } else {
         const page = this._mPage === "price" && x.price.on ? "price" : "overview";
         body = html`${x.price.on || sw ? html`<div class="nav">${x.price.on ? this._mSeg([["overview", T("overview")], ["price", T("price")]], page, (id) => { this._mPage = id; this._ms = null; this.requestUpdate(); }, T("design")) : html`<span></span>`}${sw && page === "overview" ? this._mFlowSwitch() : nothing}</div>` : nothing}
-          ${page === "price" ? html`${this._mHero(x, false)}${this._mPlanList(x)}<div class="gap"></div>${this._mRangeBar(x)}${this._mChart(x, W, 250, { topic: "price", switch: false, figures: false })}${this._mPriceStats(x)}` : html`${c.show_flow === false ? nothing : this._mFlow(x, W)}${this._mStats(x)}${c.show_price === false && c.show_flow === false ? nothing : html`${this._mRangeBar(x)}${this._mChart(x, W)}`}${this._mDevices(x, W)}`}`;
+          ${page === "price" ? html`${this._mHero(x, false)}${this._mPlanList(x)}<div class="gap"></div>${this._mRangeBar(x)}${this._mChart(x, W, 250, { topic: "price", switch: false, figures: false, marks: true })}${this._mPriceStats(x)}` : html`${c.show_flow === false ? nothing : this._mFlow(x, W)}${this._mStats(x)}${c.show_price === false && c.show_flow === false ? nothing : html`${this._mRangeBar(x)}${this._mChart(x, W)}`}${this._mDevices(x, W)}`}`;
       }
       return html`<ha-card class="m ${c.embedded ? "emb" : ""} ${c.reduce_effects ? "calm" : ""}" style="--pad:${pad}px">${c.layout === "mirror" || wide && c.embedded ? nothing : this._mHead(x)}${body}</ha-card>`;
     },
@@ -5946,8 +5946,8 @@ class EnergyFlowPriceCard extends LitElement {
 Object.assign(EnergyFlowPriceCard.prototype, MODERN.methods);
 customElements.define("energy-flow-price-card", EnergyFlowPriceCard);
 
-window.__EFPC_VERSION = "2.1.0";
-console.info("%c HA Energy Flow Card %c v2.1.0 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
+window.__EFPC_VERSION = "2.1.1";
+console.info("%c HA Energy Flow Card %c v2.1.1 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
 
 window.customCards = window.customCards || [];
 window.customCards.push({
