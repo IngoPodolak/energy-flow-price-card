@@ -1,4 +1,5 @@
 import { LitElement, html, css, nothing } from "lit";
+import { MODERN } from "./modern.js";
 import { HA_DESIGN, DEFAULTS, DEFAULT_PRICE_STOPS, PRICE_PROFILES, renderIcon, DEVICE_PRESETS, DEFAULT_ANCHORS, HISTORY_RANGES } from "./constants.js";
 import { t, resolveLang, SUPPORTED_LANGS } from "./translations.js";
 
@@ -311,6 +312,33 @@ class EnergyFlowPriceCardEditor extends LitElement {
     this._emit({ ...this._config, price_stops: stops });
   }
 
+  // Layout and default views
+  _viewSection() {
+    const T = (k) => this._t(k), c = this._config, lay = c.layout ?? "classic";
+    const pick = (key, def, opts) => html`<label class="sel-row"><span>${T(key === "layout" ? "ed_layout_kind" : "ed_" + key)}</span>
+      <select @change=${(e) => this._emit({ ...c, [key]: e.target.value })}>${opts.map((v) => html`<option value=${v} ?selected=${(c[key] ?? def) === v}>${T(`ed_${key}_${v}`)}</option>`)}</select></label>`;
+    return html`<div class="section">
+      <div class="head">${T("ed_view")}</div>
+      ${pick("layout", "classic", ["classic", "modern", "mirror"])}
+      ${lay === "classic" ? pick("classic_look", "original", ["original", "rondo"]) : nothing}
+      ${lay === "modern" ? html`
+        ${pick("flow_view", "rings", ["rings", "bars", "house"])}
+        ${pick("devices_style", "list", ["list", "clock", "flow"])}
+        ${pick("wide_layout", "auto", ["auto", "off"])}
+        <div class="sw-row"><ha-switch .checked=${c.show_switches !== false} @change=${(e) => this._toggle("show_switches", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_show_switches")}</span></div>` : nothing}
+      <div class="note">${T("ed_layout_help_" + lay)}</div>
+    </div>`;
+  }
+
+  // Run time and energy per run: basis of the best start time
+  _planFields(car, i) {
+    if ((this._config.layout ?? "classic") !== "modern") return nothing;
+    const T = (k) => this._t(k), r = MODERN.RUN[car.type || "car"] || [];
+    const set = (k, v) => { const cars = this._cars().map((x) => ({ ...x })); const n = parseFloat(v); if (isNaN(n)) delete cars[i][k]; else cars[i][k] = Math.max(0, n); this._emit({ ...this._config, cars }); };
+    return html`<label class="sel-row"><span>${T("ed_run_hours")}</span><span class="numwrap"><input class="num" type="number" min="0" step="0.5" placeholder=${r[0] ?? ""} .value=${String(car.run_hours ?? "")} @change=${(e) => set("run_hours", e.target.value)} /> h</span></label>
+      <label class="sel-row"><span>${T("ed_run_kwh")}</span><span class="numwrap"><input class="num" type="number" min="0" step="0.1" placeholder=${r[1] ?? ""} .value=${String(car.run_kwh ?? "")} @change=${(e) => set("run_kwh", e.target.value)} /> kWh</span></label>`;
+  }
+
   render() {
     if (!this.hass || !this._config) return nothing;
     const T = (k) => this._t(k);
@@ -343,6 +371,7 @@ class EnergyFlowPriceCardEditor extends LitElement {
 
     return html`
       <div class="root">
+        ${this._viewSection()}
         <div class="section">
           <div class="head">${T("ed_display")}</div>
           <div class="sw-row"><ha-switch .checked=${showFlow} @change=${(e) => this._toggle("show_flow", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_show_flow")}</span></div>
@@ -357,7 +386,7 @@ class EnergyFlowPriceCardEditor extends LitElement {
           <div class="sw-row"><ha-switch .checked=${this._config.battery_ring !== false} @change=${(e) => this._toggle("battery_ring", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_battery_ring")}</span></div>
           <div class="sw-row"><ha-switch .checked=${this._config.car_ring !== false} @change=${(e) => this._toggle("car_ring", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_car_ring")}</span></div>
           <div class="sw-row"><ha-switch .checked=${this._config.use_visual_layout === true} @change=${(e) => this._toggle("use_visual_layout", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_visual_layout")}</span></div>
-          ${this._config.use_visual_layout === true ? html`
+          ${this._config.use_visual_layout === true || this._config.layout === "modern" && this._config.flow_view === "house" ? html`
             <div class="subblock">
               <div class="slider-row">
                 <span>${T("ed_house_scale")}: <b>${this._config.house_image_scale ?? 100}%</b></span>
@@ -561,6 +590,7 @@ class EnergyFlowPriceCardEditor extends LitElement {
                     .value=${car.min_power ?? ""}
                     @change=${(e) => { const cars = this._cars().map((x) => ({ ...x })); const v = parseFloat(e.target.value); if (isNaN(v)) delete cars[i].min_power; else cars[i].min_power = Math.max(0, v); this._emit({ ...this._config, cars }); }} /> W</span>
                 </label>
+                ${this._planFields(car, i)}
                 <label class="color">
                   <span>${T("ed_device_color")}</span>
                   <span class="colorwrap">
@@ -576,7 +606,7 @@ class EnergyFlowPriceCardEditor extends LitElement {
           <div class="head">${T("ed_actions")}</div>
           ${[["tap_action", "graph"], ["hold_action", "more-info"]].map(([key, def]) => html`
             <label class="sel-row">
-              <span>${T("ed_" + key)}</span>
+              <span>${T(key === "layout" ? "ed_layout_kind" : "ed_" + key)}</span>
               <select .value=${this._config[key] ?? def} @change=${(e) => this._emit({ ...this._config, [key]: e.target.value })}>
                 <option value="graph">${T("ed_action_graph")}</option>
                 <option value="more-info">${T("ed_action_more_info")}</option>

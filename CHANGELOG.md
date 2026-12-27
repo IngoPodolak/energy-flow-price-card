@@ -1,5 +1,20 @@
 # Changelog
 
+## v2.0.0
+
+- Neuer Aufbau „Modern“ (`layout: modern`) im Stil von Rondo, in allen Designs. Der bisherige Aufbau bleibt unverändert die Voreinstellung.
+  - Energiefluss als Ringe, Balken (Herkunft und Verwendung) oder Haus, umschaltbar in der Karte. Beim Haus geht weiterhin ein eigenes Bild. Pfeile an Netz, Akku und Sonne zeigen die Richtung, darunter stehen die Tagesmengen.
+  - Seite „Preis“ mit 48-Stunden-Leiste und bester Startzeit je Gerät (Laufzeit und kWh im Editor einstellbar).
+  - Ein Diagramm für Preis und Verbrauch nach Herkunft, mit Vorschau, Heute, 7 Tage und Datum.
+  - Geräte als Liste (größter Verbrauch zuerst, antippen zeigt den Tagesverlauf), Tagesuhr oder Stromfluss.
+  - Ab 700 px Breite mehrspaltig für Desktop und Tablet.
+- Neuer Aufbau „Reduziert“ (`layout: mirror`): große Zahlen, dünne Linien.
+- Klassischer Aufbau wahlweise in Formen und Farben von Rondo (`classic_look: rondo`).
+- Farben: Sonne gelb, Akku grün, Bezug orange, Einspeisung blau, Geräte lila (modern, reduziert und `classic_look: rondo`).
+- Als Fenster in Rondo teilen sich Fenster und Karte eine Kopfzeile (ab Rondo 0.10.3).
+- Fix: Geräte, die laut Energie-Dashboard schon in einem anderen Zähler enthalten sind, zählen nicht mehr doppelt.
+- Schneller: Preisdiagramm zeichnet deutlich weniger, eingebautes Hausbild ist von 131 KB auf 20 KB geschrumpft.
+
 ## v1.35.1
 
 - Liquid Glass ist jetzt klares Glas mit hellem Rand und Lichtbrechung, wie auf dem iPhone. Die Verzerrung am Rand zeigen nur Browser auf Chrome-Basis

@@ -2,6 +2,7 @@ import { LitElement, html, css, svg, nothing } from "lit";
 import { HA_DESIGN, DEFAULTS, DEFAULT_PRICE_STOPS, PRICE_PROFILES, renderIcon, DEVICE_PRESETS, DEVICE_PALETTE, HISTORY_RANGES, PRICE_RANGES, DEFAULT_ANCHORS } from "./constants.js";
 import { t, resolveLang } from "./translations.js";
 import { VISUAL_HOUSE_IMAGE } from "./assets/visual-house.js";
+import { MODERN } from "./modern.js";
 import "./energy-flow-price-card-editor.js";
 
 let _efpUidCounter = 0;
@@ -89,6 +90,7 @@ function toMediaSource(u) {
   return null;
 }
 
+const HHMM = new Intl.DateTimeFormat([], { hour: "2-digit", minute: "2-digit" });
 function polyD(pts) {
   return pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
 }
@@ -349,6 +351,10 @@ class EnergyFlowPriceCard extends LitElement {
       this._config.price_profile = "default";
     }
     if (!Array.isArray(this._config.cars)) this._config.cars = [];
+    if (this._config.layout !== "classic" || this._config.classic_look === "rondo") {
+      Object.assign(this._config, { icon_shape: "round", color_solar: "#ffd02e", color_battery: "#62d18c", color_grid: "#ff8c3c", color_grid_export: "#5ba4fc", color_car: "#b79cff", color_home: this._config.color_home === DEFAULTS.color_home ? "#7dd3fc" : this._config.color_home, color_day_in: "#62d18c", color_day_out: "#ff8c3c" });
+    }
+    this._mChartMemo = null; this._mOpen = null;
     if (this._carScrollIdx == null) this._carScrollIdx = 0;
     this._startCarScroll();
     this._startChartScroll();
@@ -556,6 +562,13 @@ class EnergyFlowPriceCard extends LitElement {
   }
 
   _tibberPriceData() {
+    const src = this._tibberPrices, known = this._tpd;
+    if (known && known.data === src?.data && known.hist === src?.hist && known.data) {
+      const now = Date.now();
+      let current = null;
+      for (const p of known.points) { if (p.t <= now) current = p.v; else break; }
+      return { points: known.points, current };
+    }
     const data = this._tibberPrices?.data || [];
     const seen = new Set();
     const merged = [];
@@ -574,6 +587,7 @@ class EnergyFlowPriceCard extends LitElement {
     const now = Date.now();
     let current = null;
     for (const p of merged) { if (p.t <= now) current = p.v; else break; }
+    this._tpd = { data: src?.data, hist: src?.hist, points: merged };
     return { points: merged, current };
   }
 
@@ -618,8 +632,9 @@ class EnergyFlowPriceCard extends LitElement {
 
   render() {
     if (!this._config || !this.hass) return nothing;
+    if (this._isModern()) return this._mRender();
     return html`
-      <ha-card class=${this._config.icon_shape === "round" ? "round-ic" : ""}>
+      <ha-card class="${this._config.icon_shape === "round" ? "round-ic" : ""} ${this._config.classic_look === "rondo" ? "rl" : ""}">
         <div class="stack">
           ${this._config.date_selection === "card" ? this._renderDateBar() : nothing}
           ${this._config.show_flow ? this._renderFlow() : nothing}
@@ -628,6 +643,17 @@ class EnergyFlowPriceCard extends LitElement {
       </ha-card>
     `;
   }
+
+  _isModern() { return this._config?.layout === "modern" || this._config?.layout === "mirror"; }
+
+  // Interface for a surrounding window (Rondo): it shows this title line, the card leaves out its own.
+  static get embeds() { return true; }
+  get headerInfo() {
+    if (!this._isModern() || !this._config.embedded) return undefined;
+    const p = "M7 2v11h3v9l7-12h-4l4-8z";
+    return { name: this._config.name || this._config.title || this._mT("title"), icon: `<svg viewBox="0 0 24 24" width="24" height="24" fill="#ffc447"><path d="${p}"/></svg>`, state: this._mhd || "", actions: [] };
+  }
+  headerAction() { /* no buttons in the header */ }
 
   // Own date bar: kind (day/week/month/year/range), ‹ label ›, calendar, "today".
   _ownRange(kind, anchor) {
@@ -836,7 +862,7 @@ class EnergyFlowPriceCard extends LitElement {
     const c = this._config;
     const mode = c.date_selection || "auto";
     let start, end;
-    if (mode === "card") {
+    if (mode === "card" || (this._own && this._isModern())) {
       if (!this._own) return null;
       ({ start, end } = this._own);
     } else if (mode === "auto" || mode === "energy") {
@@ -862,6 +888,12 @@ class EnergyFlowPriceCard extends LitElement {
   }
 
   _periodLabel(start, end) {
+    const key = `${start}|${end}|${resolveLang(this._config.language, this.hass)}`;
+    if (this._plbl?.key !== key) this._plbl = { key, v: this._periodLabel2(start, end) };
+    return this._plbl.v;
+  }
+
+  _periodLabel2(start, end) {
     const lang = resolveLang(this._config.language, this.hass);
     const s = new Date(start), e = new Date(end - 1);
     const days = Math.round((startOfDay(end) - startOfDay(start)) / 86400000);
@@ -1230,7 +1262,11 @@ class EnergyFlowPriceCard extends LitElement {
     const c = this._config;
     const action = kind === "hold" ? (c.hold_action ?? "more-info") : (c.tap_action ?? "graph");
     if (action === "none") return;
-    if (action === "graph") {
+    if (action === "graph" && this._isModern()) {
+      if (key.startsWith("dev:")) { this._mSet("dev", "list"); this._mOpen = parseInt(key.slice(4), 10); this._mAll = true; this.requestUpdate(); this.updateComplete.then(() => this._mJump()); return; }
+      const tab = { grid: "grid", solar: "solar", battery: this._config.battery_soc ? "accu" : "usage", home: "usage" }[key];
+      if (this._config.layout === "modern" && this._chartTabs().some((t) => t.id === tab)) { this._mDet = tab; this._cursor = null; this.requestUpdate(); return; }
+    } else if (action === "graph") {
       const tab = key.startsWith("dev:") ? "devices" : { grid: "grid", solar: "solar", battery: c.battery_soc ? "accu" : "usage", home: "usage", devices: "devices" }[key];
       if (c.show_price && this._chartTabs().some((t) => t.id === tab)) {
         this._setChartMode(tab, true);
@@ -1283,7 +1319,7 @@ class EnergyFlowPriceCard extends LitElement {
 
     const GREY = "#6b7280";
     const solarCol = solarHasEnt ? c.color_solar : GREY;
-    const gridCol = gridHasEnt ? c.color_grid : GREY;
+    const gridCol = gridHasEnt ? (c.classic_look === "rondo" && v.grid !== null && v.grid < 0 ? c.color_grid_export : c.color_grid) : GREY;
     const battCol = battHasEnt ? c.color_battery : GREY;
 
     // Devices. A car with a "charging" (on/off) entity can detect a guest vehicle (see original).
@@ -1654,9 +1690,12 @@ class EnergyFlowPriceCard extends LitElement {
   // "Devices" hub in the bottom-right corner when every device is shown in its own row.
   _renderDeviceHub(devs, c, hasEnt, node, daily, dayOut) {
     const cc = hasEnt ? c.color_car : "#6b7280";
-    const total = devs.reduce((s, d) => s + (d.active && d.power > 0 ? d.power : 0), 0);
+    // devices whose meter is already contained in another one must not count twice
+    const own = this._mParents(this._devices());
+    const counts = (i) => !(own[i] >= 0);
+    const total = devs.reduce((s, d, i) => s + (counts(i) && d.active && d.power > 0 ? d.power : 0), 0);
     const anyDay = daily && devs.some((d) => d.day != null);
-    const dayTotal = anyDay ? devs.reduce((s, d) => s + (d.day || 0), 0) : null;
+    const dayTotal = anyDay ? devs.reduce((s, d, i) => s + (counts(i) ? d.day || 0 : 0), 0) : null;
     const activeCount = devs.filter((d) => d.active).length;
     return node("devices", !hasEnt, html`
       <div class="ic" data-anc="devices" style="color:${cc};border-color:${cc}66;background:${cc}22">
@@ -1792,6 +1831,7 @@ class EnergyFlowPriceCard extends LitElement {
     if (this._carTimer) { clearInterval(this._carTimer); this._carTimer = null; }
     if (this._flowTimer) { clearInterval(this._flowTimer); this._flowTimer = null; }
     if (this._chartTimer) { clearInterval(this._chartTimer); this._chartTimer = null; }
+    if (this._mro) { this._mro.disconnect(); this._mro = null; }
     if (this._ro) { this._ro.disconnect(); this._ro = null; this._roTarget = null; }
     if (this._eUnsub) { try { this._eUnsub(); } catch (e) { /* ignore */ } this._eUnsub = null; }
     clearTimeout(this._holdTimer);
@@ -1832,8 +1872,9 @@ class EnergyFlowPriceCard extends LitElement {
   }
 
   updated() {
+    if (this._isModern()) this._mUpdated();
     // measure icon positions at most once per animation frame (layout reads are expensive)
-    if (!this._measureQueued) {
+    if (!this._measureQueued && !this._isModern()) {
       this._measureQueued = true;
       requestAnimationFrame(() => { this._measureQueued = false; this._measure(); });
     }
@@ -1864,6 +1905,9 @@ class EnergyFlowPriceCard extends LitElement {
     const BASE_ANIM_S = 1; // matches the fixed animation-duration in styles
     this.renderRoot?.querySelectorAll?.(".live[data-speed]").forEach((el) => {
       if (typeof el.getAnimations !== "function") return;
+      const mark = `${el.dataset.speed}|${el.classList.value}`; // only look at lines whose speed changed
+      if (el._efpSpeed === mark) return;
+      el._efpSpeed = mark;
       const dur = parseFloat(el.dataset.speed);
       if (!dur || isNaN(dur)) return;
       const rate = BASE_ANIM_S / dur;
@@ -2062,6 +2106,14 @@ class EnergyFlowPriceCard extends LitElement {
   _costFor(dayStart, pricePoints) {
     const d = this._cost;
     if (!d || !d.grid) return null;
+    // the result only changes with new data or, for today, with time
+    const memo = (d.memo = d.memo || {}), mk = `${dayStart}|${pricePoints?.length || 0}|${Math.floor(Date.now() / 60000)}`;
+    if (!(mk in memo)) memo[mk] = this._costFor2(dayStart, pricePoints);
+    return memo[mk];
+  }
+
+  _costFor2(dayStart, pricePoints) {
+    const d = this._cost;
     const gs = this._src("grid");
     // import power samples (W) with their duration
     let samples = [];
@@ -2514,7 +2566,7 @@ class EnergyFlowPriceCard extends LitElement {
     // rolling ranges (1h, 6h, 24h, 48h, 7d) move their start every render: key them by a
     // 10-minute slot so the same range is not fetched again and again
     const fixedStart = spec.past || spec.id === "today" || String(spec.id).startsWith("p");
-    const key = `${spec.id}|${fixedStart ? spec.start : Math.floor(spec.start / 600000)}|${period}|${ids.join(",")}`;
+    const key = `${spec.id}|${fixedStart ? spec.start : Math.floor(spec.start / 600000)}|${period}|${ids.join(",")}|${this._mParents(devs).join("")}`;
     this._dcache = this._dcache || {};
     const cached = this._dcache[key];
     const maxAge = spec.past ? Infinity : 300000;
@@ -2567,6 +2619,8 @@ class EnergyFlowPriceCard extends LitElement {
           for (const [t, v] of m) m.set(t, Math.max(0, v));
           return m;
         });
+        // a meter that contains another device (energy dashboard: "included in") keeps only its own part
+        this._mParents(devs).forEach((p, k) => { if (p >= 0) for (const [t, v] of devMaps[k]) if (devMaps[p].has(t)) devMaps[p].set(t, Math.max(0, devMaps[p].get(t) - v)); });
         const per = devs.map((d, k) => ({ d, vals: toBuckets(devMaps[k]) }));
         const srcMaps = (s2) => {
           if (!s2.entities.length) return { pos: new Map(), neg: new Map() };
@@ -2592,7 +2646,7 @@ class EnergyFlowPriceCard extends LitElement {
         const home = toBuckets(homeM).map((x) => x || 0);
         // costs: grid import of each row x price at that time, shared out to the devices by
         // their share of the home consumption in that row (sum of devices + untracked = total)
-        let costs = null;
+        let costs = null, bcost = null;
         const prices = [...priceHist, ...((this._priceData && this._priceData().points) || [])]
           .filter((x) => x && !isNaN(x.t) && x.v != null && !isNaN(x.v)).sort((a, b) => a.t - b.t);
         if (prices.length && gM.pos.size) {
@@ -2610,11 +2664,14 @@ class EnergyFlowPriceCard extends LitElement {
           };
           const dev = devs.map(() => 0);
           let total = 0, tracked = 0;
+          bcost = buckets.map(() => 0);
           for (const [t, gin] of gM.pos) {
             const pr = avgPrice(t);
             if (pr == null || !gin) continue;
             const cost = gin * pr;
             total += cost;
+            const bi = idxOf(t);
+            if (bi >= 0) bcost[bi] += cost;
             const h = homeM.get(t) || 0;
             const sumDev = devMaps.reduce((a, m) => a + (m.get(t) || 0), 0);
             const denom = Math.max(h, sumDev);
@@ -2623,7 +2680,7 @@ class EnergyFlowPriceCard extends LitElement {
           }
           costs = { dev, total, untracked: Math.max(0, total - tracked) };
         }
-        const res = { busy: false, fetched: Date.now(), loaded: true, period, buckets, per, home, solar, grid, batt, costs };
+        const res = { busy: false, fetched: Date.now(), loaded: true, period, buckets, per, home, solar, grid, batt, costs, bcost, prices: priceHist };
         this._dcache[key] = res;
         this._dlast = res;
         this.requestUpdate();
@@ -3045,7 +3102,7 @@ class EnergyFlowPriceCard extends LitElement {
             col = colorForValue(s.v, stops);
           }
           const isSel = sel && sel.t === s.t;
-          const timeTxt = new Date(s.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          const timeTxt = HHMM.format(s.t);
           return html`<div class="bcol"><div
             class="bar ${isSel ? "sel" : ""} ${s.v < 0 ? "neg" : ""}"
             style="${geo(s.v)};background:${col}${radiusStyle}"
@@ -3075,10 +3132,12 @@ class EnergyFlowPriceCard extends LitElement {
       cur.push({ x: (i / n) * 100, y: 100 - Math.max(0, Math.min(100, sc.fr(s.v) * 100)) });
     });
     const run = slots.filter((s) => s.v !== null);
+    const memoKey = `${slots[0]?.t}|${slots.length}|${sc.lo}|${sc.hi}|${run.length}|${run[0]?.v}|${run[run.length - 1]?.v}|${this._tibberPrices?.fetched || this.hass?.states?.[this._config.price_entity]?.last_updated}`;
+    if (this._plm?.key !== memoKey) this._plm = { key: memoKey, curves: segs.map((pts) => (pts.length > 1 ? catmullRomToBezierPath(pts) : "")) };
+    const curves = this._plm.curves;
     const yBase = (100 - sc.fr(Math.max(sc.lo, Math.min(sc.hi, 0))) * 100).toFixed(2);
-    const pathD = segs.map((pts) => pts.length > 1 ? catmullRomToBezierPath(pts) : `M${pts[0].x.toFixed(2)},${pts[0].y.toFixed(2)} h0.01`).join(" ");
-    const areaD = segs.filter((pts) => pts.length > 1)
-      .map((pts) => `${catmullRomToBezierPath(pts)} L${pts[pts.length - 1].x.toFixed(2)},${yBase} L${pts[0].x.toFixed(2)},${yBase} Z`).join(" ");
+    const pathD = segs.map((pts, i) => pts.length > 1 ? curves[i] : `M${pts[0].x.toFixed(2)},${pts[0].y.toFixed(2)} h0.01`).join(" ");
+    const areaD = segs.map((pts, i) => pts.length < 2 ? "" : `${curves[i]} L${pts[pts.length - 1].x.toFixed(2)},${yBase} L${pts[0].x.toFixed(2)},${yBase} Z`).join(" ");
 
     let stroke = profile.line_color || "#7dd3fc";
     let fill = "none";
@@ -3110,25 +3169,21 @@ class EnergyFlowPriceCard extends LitElement {
         ${areaD && fill !== "none" ? svg`<path d="${areaD}" fill="${fill}" fill-opacity="0.32" stroke="none"></path>` : nothing}
         ${pathD ? svg`<path d="${pathD}" fill="none" stroke="${stroke}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"></path>` : nothing}
       </svg>
-      <div class="hits">
-        ${slots.map((s) => {
-          if (s.v === null) return html`<div class="hit empty-slot"></div>`;
-          const isSel = sel && sel.t === s.t;
-          const timeTxt = new Date(s.t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          return html`<div
-            class="hit ${isSel ? "sel" : ""}"
-            title="${timeTxt} — ${s.v.toFixed(3).replace(".", ",")} €/kWh"
-            @mouseenter=${() => this._hoverSlot(s)}
-            @mouseleave=${() => this._hoverSlot(null)}
-            @click=${() => this._tapSlot(s)}
-          ></div>`;
-        })}
+      <div class="hits" @pointermove=${(e) => e.pointerType === "mouse" && this._hoverSlot(this._slotAt(e, slots))} @pointerleave=${() => this._hoverSlot(null)} @click=${(e) => { const x = this._slotAt(e, slots); if (x) this._tapSlot(x); }}>
+        ${sel && slots.includes(sel) ? html`<div class="hit sel" style="position:absolute;top:0;bottom:0;left:${(slots.indexOf(sel) / slots.length) * 100}%;width:${100 / slots.length}%"></div>` : nothing}
       </div>
     `;
   }
 
+  _slotAt(e, slots) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = slots[Math.max(0, Math.min(slots.length - 1, Math.floor(((e.clientX - r.left) / r.width) * slots.length)))];
+    return x && x.v !== null ? x : null;
+  }
+
   _hoverSlot(s) {
     if (this._tapLock) return; // don't override a tapped selection with hover-out
+    if ((this._selectedSlot?.t ?? null) === (s?.t ?? null)) return;
     this._selectedSlot = s;
     this.requestUpdate();
   }
@@ -3145,7 +3200,7 @@ class EnergyFlowPriceCard extends LitElement {
   }
 
   static get styles() {
-    return css`
+    return [css`
       ha-card { padding: 12px; }
       ha-card.round-ic .node .ic, ha-card.round-ic .devitem .ic, ha-card.round-ic .huis .ic, ha-card.round-ic .node-car .ic { border-radius: 50%; border-color: transparent !important; }
       .stack { display: flex; flex-direction: column; gap: 12px; }
@@ -3377,14 +3432,15 @@ class EnergyFlowPriceCard extends LitElement {
       .usage-legend-item.off i { background: transparent !important; outline: 1.5px solid currentColor; outline-offset: -1.5px; }
       .usage-legend-item { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--secondary-text-color); }
       .usage-legend-item i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
-    `;
+    `, MODERN.styles];
   }
 }
 
+Object.assign(EnergyFlowPriceCard.prototype, MODERN.methods);
 customElements.define("energy-flow-price-card", EnergyFlowPriceCard);
 
-window.__EFPC_VERSION = "1.35.1";
-console.info("%c HA Energy Flow Card %c v1.34.0 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
+window.__EFPC_VERSION = "2.0.0";
+console.info("%c HA Energy Flow Card %c v2.0.0 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
 
 window.customCards = window.customCards || [];
 window.customCards.push({

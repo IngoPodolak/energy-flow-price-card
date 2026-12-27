@@ -213,6 +213,11 @@ export const DEFAULTS = {
   battery_ring: true, // false = plain square icon like the other nodes, instead of the SoC ring
   car_ring: true,     // false = plain square icon; ring tracks whichever car is currently shown
   use_visual_layout: false, // true = show a house photo behind the flow diagram instead of abstract wires
+  layout: "classic",        // "classic" | "modern" (Rondo look: rings/bars/house, prices, devices) | "mirror" (reduced)
+  classic_look: "original", // classic layout: "original" | "rondo" (shapes and colours of Rondo)
+  flow_view: "rings",       // modern: "rings" | "bars" | "house"
+  devices_style: "list",    // modern: "list" | "clock" | "flow"
+  wide_layout: "auto",      // modern: "auto" = several columns from 700 px on, "off"
   icon_shape: "square",   // "square" (rounded squares) | "round" (circles, Bubble Card style)
   reduce_effects: false, // true = drop the neon glow filter / text-shadow, for weaker-GPU devices
   wire_style: "dashed", // "dashed" (flowing dashes, current look) | "neon" (solid glowing line)

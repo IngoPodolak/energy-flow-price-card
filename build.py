@@ -17,6 +17,7 @@ ORDER = [
     "src/constants.js",
     "src/translations.js",
     "src/assets/visual-house.js",
+    "src/modern.js",
     "src/energy-flow-price-card-editor.js",
     "src/energy-flow-price-card.js",
 ]

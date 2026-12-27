@@ -100,6 +100,12 @@ Add a card to a dashboard -> search for **HA Energy Flow Card** -> fill in your 
 
 ```yaml
 type: custom:energy-flow-price-card
+layout: modern               # "classic" (default) | "modern" (Rondo look) | "mirror" (reduced)
+classic_look: original       # classic only: "original" | "rondo"
+flow_view: rings             # modern: "rings" | "bars" | "house"
+devices_style: list          # modern: "list" | "clock" | "flow"
+wide_layout: auto            # modern: several columns from 700 px on, "off" = one column
+show_switches: true          # modern: buttons for switching the energy flow view
 show_flow: true
 show_price: true
 display_zero: false          # true = empty branches (and idle car charger) stay visible
