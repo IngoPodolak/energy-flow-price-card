@@ -216,7 +216,8 @@ export const DEFAULTS = {
   layout: "classic",        // "classic" | "modern" (Rondo look: rings/bars/house, prices, devices) | "mirror" (reduced)
   classic_look: "original", // classic layout: "original" | "rondo" (shapes and colours of Rondo)
   flow_view: "rings",       // modern: "rings" | "bars" | "house"
-  devices_style: "list",    // modern: "list" | "clock" | "flow"
+  devices_style: "list",    // modern: "list" | "pie" | "bars" (per day) | "clock" | "flow"
+  chart_view: "price",      // modern: topic of the chart: "price" | "sun" | "battery" | "use" | "all"
   show_title: true,         // modern: false = no icon and title, for pop-ups that already have a header
   wide_layout: "auto",      // modern: "auto" = several columns from 700 px on, "off"
   icon_shape: "square",   // "square" (rounded squares) | "round" (circles, Bubble Card style)

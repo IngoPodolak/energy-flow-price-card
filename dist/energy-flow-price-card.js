@@ -247,7 +247,8 @@ const DEFAULTS = {
   layout: "classic",        // "classic" | "modern" (Rondo look: rings/bars/house, prices, devices) | "mirror" (reduced)
   classic_look: "original", // classic layout: "original" | "rondo" (shapes and colours of Rondo)
   flow_view: "rings",       // modern: "rings" | "bars" | "house"
-  devices_style: "list",    // modern: "list" | "clock" | "flow"
+  devices_style: "list",    // modern: "list" | "pie" | "bars" (per day) | "clock" | "flow"
+  chart_view: "price",      // modern: topic of the chart: "price" | "sun" | "battery" | "use" | "all"
   show_title: true,         // modern: false = no icon and title, for pop-ups that already have a header
   wide_layout: "auto",      // modern: "auto" = several columns from 700 px on, "off"
   icon_shape: "square",   // "square" (rounded squares) | "round" (circles, Bubble Card style)
@@ -420,6 +421,14 @@ const TRANSLATIONS = {
     ed_flow_view_house: "House",
     ed_devices_style: "Devices",
     ed_devices_style_list: "List, biggest first",
+    ed_devices_style_pie: "Donut",
+    ed_devices_style_bars: "Bars per day",
+    ed_chart_view: "Chart starts with",
+    ed_chart_view_price: "Price",
+    ed_chart_view_sun: "Solar",
+    ed_chart_view_battery: "Battery",
+    ed_chart_view_use: "Usage",
+    ed_chart_view_all: "All combined",
     ed_devices_style_clock: "Day clock",
     ed_devices_style_flow: "Power flow",
     ed_wide_layout: "On wide screens",
@@ -723,6 +732,14 @@ const TRANSLATIONS = {
     ed_flow_view_house: "Huis",
     ed_devices_style: "Apparaten",
     ed_devices_style_list: "Lijst, grootste eerst",
+    ed_devices_style_pie: "Ring",
+    ed_devices_style_bars: "Balken per dag",
+    ed_chart_view: "Grafiek begint met",
+    ed_chart_view_price: "Prijs",
+    ed_chart_view_sun: "Zon",
+    ed_chart_view_battery: "Accu",
+    ed_chart_view_use: "Verbruik",
+    ed_chart_view_all: "Alles samen",
     ed_devices_style_clock: "Dagklok",
     ed_devices_style_flow: "Stroomverdeling",
     ed_wide_layout: "Op brede schermen",
@@ -850,6 +867,14 @@ const TRANSLATIONS = {
     ed_flow_view_house: "Haus",
     ed_devices_style: "Geräte",
     ed_devices_style_list: "Liste, größter Verbrauch zuerst",
+    ed_devices_style_pie: "Torte",
+    ed_devices_style_bars: "Balken je Tag",
+    ed_chart_view: "Diagramm beginnt mit",
+    ed_chart_view_price: "Preis",
+    ed_chart_view_sun: "Sonne",
+    ed_chart_view_battery: "Akku",
+    ed_chart_view_use: "Verbrauch",
+    ed_chart_view_all: "Kombi (alles)",
     ed_devices_style_clock: "Tagesuhr",
     ed_devices_style_flow: "Stromfluss",
     ed_wide_layout: "Auf breiten Bildschirmen",
@@ -1145,22 +1170,25 @@ const MODERN = (() => {
     de: {
       title: "Strom", overview: "Übersicht", price: "Preis", rings: "Energiefluss", bars: "Balken", house: "Haus", list: "Liste", clock: "Tagesuhr", flow: "Stromfluss", sun: "Sonne", grid: "Netz", feed: "Einspeisung", import: "Bezug", home: "Haus", battery: "Akku", devices: "Geräte",
       loads: "lädt", supplies: "liefert", origin: "Herkunft", use: "Verwendung", costs: "Kosten", autarky: "Autarkie", self: "Eigenverbrauch", preview: "Vorschau", today: "Heute", week: "7 Tage", date: "Datum", now: "Jetzt", total: "Gesamt", open: "noch offen", tomorrow: "morgen", cheap: "günstig",
-      priceNow: "Strompreis jetzt", start: "Beste Startzeit", startNow: "jetzt starten", cheapest: "günstigste Zeit", saves: "spart {0} €", little: "später kaum günstiger", from: "ab {0}", yesterday: "Gestern", avg: "Schnitt heute", all: "Alle {0} anzeigen", less: "Weniger", untracked: "Nicht erfasst", history: "Verlauf", share: "Anteil", right: "gerade", back: "Zurück", hours: "Std.",
+      priceNow: "Strompreis jetzt", start: "Empfehlungen", startNow: "jetzt starten", cheapest: "günstigste Zeit", saves: "spart {0} €", little: "später kaum günstiger", from: "ab {0}", yesterday: "Gestern", avg: "Schnitt heute", all: "Alle {0} anzeigen", less: "Weniger", untracked: "Nicht erfasst", history: "Verlauf", share: "Anteil", right: "gerade", back: "Zurück", hours: "Std.",
       cheapNow: "Günstig", midNow: "Mittel", dearNow: "Teuer", until: "ab {0} teurer", later: "ab {0} günstiger", stay: "bleibt vorerst so", noData: "Noch keine Daten", loading: "Wird geladen …", noPrice: "Kein Strompreis eingerichtet", noPlan: "Lege im Editor bei einem Gerät Laufzeit und kWh fest, dann steht hier die beste Startzeit.", charge: "Akku lädt", period: "Zeitraum", pick: "Zeitpunkt wählen", design: "Ansicht",
       sSun: "Die Sonne deckt gerade {0} %.", sBat: "Der Akku liefert {0}.", sGrid: "Aus dem Netz kommen {0}", sFor: " für {0} ct.", sOut: "{0} gehen ins Netz.", sNight: "Gerade kommt alles aus dem Netz.", kids: "ohne {0}",
+      useT: "Verbrauch", tomorrowL: "Morgen", combined: "Kombi", forecast: "Prognose", till: "bis {0}", made: "erzeugt", restDay: "kommt heute noch", fcTom: "Prognose morgen", level: "Ladestand", charged: "geladen", supplied: "entnommen", fromGrid: "aus dem Netz", own: "eigener Strom", pie: "Torte", perDay: "Balken je Tag", fromNow: "ab jetzt", sunRest: "Sonne bringt noch {0} kWh", useIt: "jetzt nutzen", keepIt: "Strom aufheben", dearFrom: "teuer ab {0}", dearTill: "teuer bis {0}",
     },
     en: {
       title: "Electricity", overview: "Overview", price: "Price", rings: "Energy flow", bars: "Bars", house: "House", list: "List", clock: "Day clock", flow: "Power flow", sun: "Solar", grid: "Grid", feed: "Feed-in", import: "Import", home: "Home", battery: "Battery", devices: "Devices",
       loads: "charging", supplies: "supplying", origin: "Source", use: "Usage", costs: "Costs", autarky: "Self-sufficiency", self: "Self-consumption", preview: "Outlook", today: "Today", week: "7 days", date: "Date", now: "Now", total: "Total", open: "to come", tomorrow: "tomorrow", cheap: "cheap",
-      priceNow: "Price now", start: "Best time to start", startNow: "start now", cheapest: "cheapest time", saves: "saves € {0}", little: "hardly cheaper later", from: "from {0}", yesterday: "Yesterday", avg: "Average today", all: "Show all {0}", less: "Less", untracked: "Untracked", history: "History", share: "Share", right: "now", back: "Back", hours: "h",
+      priceNow: "Price now", start: "Recommendations", startNow: "start now", cheapest: "cheapest time", saves: "saves € {0}", little: "hardly cheaper later", from: "from {0}", yesterday: "Yesterday", avg: "Average today", all: "Show all {0}", less: "Less", untracked: "Untracked", history: "History", share: "Share", right: "now", back: "Back", hours: "h",
       cheapNow: "Cheap", midNow: "Medium", dearNow: "Expensive", until: "more expensive from {0}", later: "cheaper from {0}", stay: "no change for now", noData: "No data yet", loading: "Loading …", noPrice: "No electricity price configured", noPlan: "Set run time and kWh for a device in the editor to see its best start time here.", charge: "Battery charging", period: "Period", pick: "Choose a time", design: "View",
       sSun: "Solar covers {0} % right now.", sBat: "The battery supplies {0}.", sGrid: "The grid supplies {0}", sFor: " at {0} ct.", sOut: "{0} go to the grid.", sNight: "Everything comes from the grid right now.", kids: "without {0}",
+      useT: "Usage", tomorrowL: "Tomorrow", combined: "All", forecast: "Forecast", till: "until {0}", made: "produced", restDay: "still to come today", fcTom: "forecast tomorrow", level: "charge level", charged: "charged", supplied: "discharged", fromGrid: "from the grid", own: "own power", pie: "Donut", perDay: "Bars per day", fromNow: "from now", sunRest: "solar adds {0} kWh", useIt: "use it now", keepIt: "save it", dearFrom: "expensive from {0}", dearTill: "expensive until {0}",
     },
   };
   // Typical run time (h) and energy (kWh) per run, used until the device has its own values
   const RUN = { dishwasher: [2, 1], washer: [2, 0.8], dryer: [2, 1.8], car: [4, 20], wallbox: [4, 20] };
   const day0 = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return +d; };
   const plus = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return +d; };
+  const tomorrow = () => plus(day0(), 1);
   const sum = (a) => a.reduce((x, y) => x + (y || 0), 0);
   const pos = (v) => Math.max(0, v || 0);
   const fmts = {};
@@ -1197,12 +1225,12 @@ const MODERN = (() => {
 
     // ---------- chosen views: config gives the default, a choice made in the card is kept per browser ----------
     _mGet(k) {
-      const def = { flow: this._config.flow_view || "rings", dev: this._config.devices_style || "list", range: this._config.modern_range || "preview" }[k];
+      const def = { flow: this._config.flow_view || "rings", dev: this._config.devices_style || "list", range: this._config.modern_range || "preview", topic: this._config.chart_view || "price", off: "" }[k];
       if (!this._mv) { try { this._mv = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { this._mv = {}; } }
       const s = this._mv[k]; return s && s.def === def ? s.v : def;
     },
     _mSet(k, v) {
-      const def = { flow: this._config.flow_view || "rings", dev: this._config.devices_style || "list", range: this._config.modern_range || "preview" }[k];
+      const def = { flow: this._config.flow_view || "rings", dev: this._config.devices_style || "list", range: this._config.modern_range || "preview", topic: this._config.chart_view || "price", off: "" }[k];
       this._mGet(k); this._mv = { ...this._mv, [k]: { v, def } }; this._ms = null;
       try { localStorage.setItem(STORE, JSON.stringify(this._mv)); } catch (e) { /* only for now */ }
       this.requestUpdate();
@@ -1355,64 +1383,133 @@ const MODERN = (() => {
       return l.length ? html`<div class="s3" style="grid-template-columns:repeat(${l.length},1fr)">${l}</div>` : nothing;
     },
 
-    // ---------- chart: consumption by source, price curve, slider ----------
+    // ---------- period ----------
     _mRangeBar(x) {
-      const cur = x.P || this._mDate ? "date" : x.range, items = [["preview", this._mT("preview")], ["today", this._mT("today")], ["week", this._mT("week")], ["date", this._mT("date")]].filter(([k]) => k !== "preview" || x.price.on);
+      const cur = x.P || this._mDate ? "date" : x.range, items = [["preview", this._mT("preview")], ["today", this._mT("today")], ["week", this._mT("week")], ["date", this._mT("date")]].filter(([k]) => k !== "preview" || x.price.on || x.c.solar_power);
       const run = (id) => { if (id === "date") { this._mDate = true; this._own = this._own || { kind: "day", start: plus(day0(), -1), end: day0() }; this._ownKind = this._own.kind; this._ms = null; this.requestUpdate(); return; } this._mDate = false; this._own = null; this._ownKind = "day"; this._mSet("range", id); };
-      return html`${this._mSeg(items, cur === "preview" && !x.price.on ? "today" : cur, run, this._mT("period"))}${cur === "date" && x.c.date_selection !== "auto" ? this._renderDateBar() : cur === "date" && this._own ? this._renderDateBar() : nothing}`;
+      return html`${this._mSeg(items, cur === "preview" && !x.price.on && !x.c.solar_power ? "today" : cur, run, this._mT("period"))}${cur === "date" && x.c.date_selection !== "auto" ? this._renderDateBar() : cur === "date" && this._own ? this._renderDateBar() : nothing}`;
     },
-    _mChart(x, W, h = 182) {
+
+    // ---------- chart: one topic at a time (price, sun, battery, use) or all of them, with one slider ----------
+    _mTopics(x) { return [["price", this._mT("price"), x.price.on && x.c.show_price !== false], ["sun", this._mT("sun"), !!x.c.solar_power], ["battery", this._mT("battery"), !!x.c.battery_soc], ["use", this._mT("useT"), true], ["all", this._mT("combined"), true]].filter((q) => q[2]); },
+    _mTopic(x) { const l = this._mTopics(x), t = this._mGet("topic"); return l.some((q) => q[0] === t) ? t : l[0][0]; },
+    /** Everything the chart draws, on one time axis: cells (15 min, or days/months), curves on a finer raster. */
+    _mSeries(x, topic) {
+      const bu = x.e.buckets, hourly = x.e.period === "hour" || x.e.period === "15min", now = x.now, tEnd = plus(day0(), 1), Q = 900000, from = bu[0]?.t ?? day0();
+      const fc = !x.past && x.c.solar_power && (topic === "sun" || topic === "all") ? this._forecastPoints() || [] : [], lastP = x.price.pts.length ? x.price.pts[x.price.pts.length - 1].t + 1 : 0;
+      const ahead = topic === "price" || topic === "all" ? lastP > tEnd + 6 * HOUR : false, more = ahead || ((topic === "sun" || topic === "all") && fc.some((p) => p.t >= tEnd && p.wh > 0));
+      const to = !hourly ? bu[bu.length - 1]?.e ?? tEnd : x.P ? Math.max(x.P.end, from + HOUR) : x.range === "preview" && more ? plus(tEnd, 1) : tEnd, span = to - from;
+      const cells = hourly ? Array.from({ length: Math.max(1, Math.round(span / Q)) }, (_, i) => [from + i * Q, from + (i + 1) * Q]) : bu.map((b) => [b.t, b.e]);
+      const fs = hourly ? Q : HOUR, fn = span <= 36 * DAY ? Math.round(span / fs) : 0, wantP = topic === "price" || topic === "all";
+      const pr = wantP && fn && x.price.on ? priceSteps(hourly && !x.P ? x.price.pts : [...(x.e.prices || []), ...x.price.pts].sort((a, b) => a.t - b.t), from, fn, fs) : [];
+      const ids = [topic === "sun" || topic === "all" ? x.c.solar_power : "", topic === "battery" || topic === "all" ? x.c.battery_soc : ""], end = Math.min(to, now);
+      const r = x.stale ? { byEntity: {}, loaded: false } : fn && ids.some(Boolean) ? this._seriesData(ids, { id: hourly && !x.P ? "today" : `m${x.spec.id}`, start: from, end, now: end, hours: (end - from) / HOUR, past: x.past }) : { byEntity: {}, loaded: true };
+      const line = (id, live) => { if (!id) return []; const a = priceSteps(r.byEntity[id] || [], from, fn, fs), last = Math.floor((now - from) / fs); return a.map((v, i) => (i > last ? null : i === last && live != null && !x.past ? live : v)); };
+      const sun = line(ids[0], x.v.solar).map((v) => (v == null ? null : Math.max(0, v) / 1000)), soc = line(ids[1], x.v.soc);
+      return { bu, hourly, from, to, cells, fs, fn, pr, sun, soc, fc: fc.filter((p) => p.t >= from && p.t < to), loaded: r.loaded || Object.keys(r.byEntity || {}).length > 0, cur: now >= from && now < to && !x.past ? cells.findIndex((q) => now < q[1]) : -1 };
+    },
+    _mChart(x, W, h = 230, opt = {}) {
       if (!x.ok) return html`<div class="empty2" style="height:${h}px">${this._mT("loading")}</div>`;
-      const bu = x.e.buckets, hourly = x.e.period === "hour" || x.e.period === "15min", now = x.now, tEnd = plus(day0(), 1);
-      let n, from, step = HOUR;
-      if (hourly) { from = bu[0]?.t ?? day0(); const last = x.price.pts.length ? x.price.pts[x.price.pts.length - 1].t + 1 : 0, to = x.P ? x.P.end : x.range === "preview" && last > tEnd + 6 * HOUR ? plus(tEnd, 1) : tEnd; n = Math.max(1, Math.round((to - from) / HOUR)); } else { n = bu.length; from = bu[0]?.t ?? day0(); }
-      const pr = hourly ? priceSteps(x.P ? [...(x.e.prices || []), ...x.price.pts].sort((a, b) => a.t - b.t) : x.price.pts, from, n, step) : new Array(n).fill(null), at = (i) => (hourly ? from + i * step : bu[i].t), cur = hourly && !x.past ? Math.floor((now - from) / step) : -1;
-      const sel = this._ms != null && this._ms < n ? this._ms : cur >= 0 && cur < n ? cur : null, seen = pr.filter((q) => q != null).map((q) => q * 100), hasP = seen.length > 2, key = [W, h, n, from, x.e.fetched, sel, Math.floor(now / 300000), x.price.pts.length, x.price.cur, this._mLang(), x.stale].join("|");
-      const L = this._mLang(), lo = Math.min(...seen), hi = Math.max(...seen), ML = hasP ? 28 : 8, MR = 30, TT = 22, BB = 20, iw = W - ML - MR, ih = h - TT - BB, bw = iw / n, X = (q) => ML + q * bw;
-      const stepP = [1, 2, 5, 10, 20, 50].find((s) => (hi - lo) / s <= 4) ?? 100, y0 = hasP ? Math.floor((lo - stepP * 0.4) / stepP) * stepP : 0, y1 = hasP ? Math.ceil((hi + stepP * 0.2) / stepP) * stepP : 1, Y = (v) => TT + ((y1 - v) / (y1 - y0 || 1)) * ih;
-      const parts = [[x.self, PV], [x.B.pos, BAT], [x.G.pos, IN], [x.G.neg, OUT]], tops = bu.map((_, i) => sum(parts.map((p) => p[0][i]))), top = Math.max(0.4, ...tops), kMax = [0.5, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 60, 80, 100, 150, 200, 300, 500, 800, 1200].find((s) => s >= top) ?? Math.ceil(top), K = (v) => (v / kMax) * ih * (hasP ? 0.86 : 0.97);
+      const topic = opt.topic || this._mTopic(x), T = (k, ...a) => this._mT(k, ...a), L = this._mLang(), d = this._mSeries(x, topic), { bu, hourly, from, to, cells, fs, pr, sun, soc, cur } = d, n = cells.length, all = topic === "all", off = all ? this._mGet("off").split(",") : [], on = (k) => (all ? !off.includes(k) : topic === k);
+      const sel = this._ms != null && this._ms < n ? this._ms : cur >= 0 ? cur : null, ML = 28, MR = all ? 30 : 10, TT = 40, BB = 20, iw = W - ML - MR, ih = h - TT - BB, B = TT + ih, X = (t) => ML + ((t - from) / (to - from)) * iw, mid = (i) => (cells[i][0] + cells[i][1]) / 2;
+      const seen = pr.filter((q) => q != null).map((q) => q * 100), hasP = on("price") && seen.length > 1, lo = Math.min(...seen), hi = Math.max(...seen), mm = x.c.price_show_minmax !== false;
+      const kp = hasP ? (ih - (mm ? 54 : 14)) / Math.max(2, hi - lo) : 1, Y = (ct) => TT + (mm ? 28 : 7) + (hi - ct) * kp;
+      // energy bars: average power per hour, or kWh per day/month
+      const parts = [[x.self, PV], [x.B.pos, BAT], [x.G.pos, IN], [x.G.neg, OUT]], rate = (v, b) => (hourly ? v / ((Math.min(b.e, Math.max(b.t + 300000, x.past ? b.e : x.now)) - b.t) / HOUR) : v), useB = on("use"), sunBars = on("sun") && !hourly && !all;
+      const top = Math.max(0.3, ...(useB ? bu.map((b, i) => rate(sum(parts.map((p) => p[0][i])), b)) : [0]), ...(sunBars ? x.S : [0]), ...(on("sun") && hourly ? sun.map((v) => v || 0) : [0]), ...(on("fc") || topic === "sun" ? d.fc.map((p) => p.v / 1000) : [0]));
+      const kMax = [0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 60, 80, 100, 150, 200, 300, 500, 800, 1200].find((s) => s >= top) ?? Math.ceil(top), K = (v) => B - (v / kMax) * ih * (all ? 0.8 : 0.96), Z = (v) => B - (v / 100) * ih * 0.96, hasK = useB || on("sun") || topic === "sun" || on("fc"), unit = hourly ? "kW" : "kWh";
+      const plans = hasP && hourly && !x.past && to > x.now ? this._mMarks(x).filter((p) => p.t < to && p.e > from) : [];
+      const at = (a, i) => { if (i == null || !d.fn) return null; const v = a.slice(Math.max(0, Math.floor((cells[i][0] - from) / fs)), Math.max(1, Math.round((cells[i][1] - from) / fs))).filter((q) => q != null); return v.length ? sum(v) / v.length : null; };
+      const bi = sel == null ? null : bu.findIndex((b) => mid(sel) >= b.t && mid(sel) < b.e), live = hourly && sel != null && sel === cur, clock = (t) => df(L, new Date(t), { hour: "2-digit", minute: "2-digit" });
+      const lab = (i) => (hourly ? `${day0(cells[i][0]) === day0() ? "" : `${df(L, new Date(cells[i][0]), { weekday: "short" })} `}${clock(cells[i][0])}` : df(L, new Date(cells[i][0]), x.e.period === "month" ? { month: "long", year: "numeric" } : { weekday: "short", day: "numeric", month: "short" }));
+      const avg = topic === "price" && sel == null && seen.length ? sum(seen) / seen.length : null;
       const move = (i) => { const j = Math.max(0, Math.min(n - 1, i)); this._ms = j === cur ? null : j; this.requestUpdate(); };
-      const drag = (e) => { const el = e.currentTarget; if (e.type === "pointerdown") { try { el.setPointerCapture(e.pointerId); } catch (z) { /* synthetic event */ } this._mDrag = true; } else if (e.type !== "pointermove") { this._mDrag = false; return; } else if (!this._mDrag) return; const r = el.getBoundingClientRect(); move(Math.floor(((e.clientX - r.left - ML) / (r.width - ML - MR)) * n)); };
-      const lab = (i) => { const d = new Date(at(i)); return hourly ? df(L, d, { weekday: "short", hour: "2-digit", minute: "2-digit" }) : x.e.period === "month" ? df(L, d, { month: "long", year: "numeric" }) : df(L, d, { weekday: "short", day: "numeric", month: "short" }); };
-      const g = (a, i) => (i == null ? sum(a) : a[i]), dot = (c, v) => (v == null || v < 0.005 ? nothing : html`<span><i style="background:${c}"></i>${this._mN(v, v >= 10 ? 1 : 2)}</span>`), future = sel != null && sel >= bu.length, live = sel === cur && cur >= 0, ct = sel == null ? null : live && x.price.cur != null ? x.price.cur * 100 : pr[sel] == null ? null : pr[sel] * 100, eur = sel == null ? x.e.costs?.total : x.e.bcost?.[sel];
-      const read = html`<div class="now" aria-live="polite"><b>${sel == null ? this._mT("total") : live ? this._mT("now") : lab(sel)}</b>${ct == null ? nothing : html`<span><i class="c" style="background:${this._mTone(x, ct / 100)}"></i>${this._mN(ct, 1)} ct</span>`}${future ? html`<em>${this._mT("open")}</em>` : html`${dot(PV, g(x.self, sel))}${dot(BAT, g(x.B.pos, sel))}${dot(IN, g(x.G.pos, sel))}${dot(OUT, g(x.G.neg, sel))}<small>kWh</small>${eur == null ? nothing : html`<em>${this._mN(eur, 2)} €</em>`}`}${this._ms == null ? nothing : html`<button class="bk0" @click=${() => { this._ms = null; this.requestUpdate(); }}>${this._mT(cur >= 0 ? "now" : "total")}</button>`}</div>`;
-      this._mChartMemo ||= {}; let body = this._mChartMemo[W + "x" + h]; if (!body || body.key !== key) {
-        const id = `mp${this._uid}-${h}`, mk = [], best = hasP && !x.P ? this._mBest(x, 3) : null;
-        const line = []; pr.forEach((q, i) => { if (q == null) return; const p = [X(i + 0.5), Y(q * 100)]; if (i && pr[i - 1] != null) line[line.length - 1].push(p); else line.push([p]); });
-        if (hasP && x.c.price_show_minmax !== false) { const a = seen.length && pr.findIndex((q) => q != null && q * 100 === hi), b = pr.findLastIndex((q) => q != null && q * 100 === lo); mk.push([a, "var(--m-hi)", "▲", 1], [b, "var(--m-lo)", "▼", 0]); }
-        const every = hourly ? (n <= 13 ? 2 : n <= 26 ? (W > 500 ? 2 : 4) : W > 600 ? 3 : 6) : 0, skip = Math.max(1, Math.ceil(n / (W / 44)));
-        body = { key, tpl: html`<svg class="ch" width=${W} height=${h} role="img" aria-label=${this._mT("price")}>
-          <defs><linearGradient id=${id} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1=${hasP ? Y(hi) : 0} y2=${hasP ? Y(lo) + 0.01 : 1}><stop offset="0" stop-color="var(--m-hi)"></stop><stop offset=".5" stop-color="var(--m-mid)"></stop><stop offset="1" stop-color="var(--m-lo)"></stop></linearGradient></defs>
-          ${hasP ? Array.from({ length: Math.round((y1 - y0) / stepP) + 1 }, (_, j) => y0 + j * stepP).map((v) => svg`<path class="gl" d="M${ML} ${Y(v)}H${W - MR}"></path><text x=${ML - 5} y=${Y(v) + 3.5} text-anchor="end">${this._mN(v, 0)}</text>`) : svg`<path class="gl" d="M${ML} ${TT + ih}H${W - MR}"></path>`}
-          ${hasP ? svg`<text x=${ML - 5} y="10" text-anchor="end">ct</text>` : nothing}<text x=${W - MR + 5} y="10">kWh</text>${[0.5, 1].map((q) => svg`<text x=${W - MR + 5} y=${TT + ih - K(kMax * q) + 3.5}>${this._mN(kMax * q, kMax * q % 1 ? (kMax * q * 10) % 1 ? 2 : 1 : 0)}</text>`)}
-          ${best && best.t >= from && !best.now ? svg`<rect x=${X((best.t - from) / HOUR)} y=${TT} width=${bw * 3} height=${ih} rx="5" fill="var(--m-lo)" opacity=".2"></rect>` : nothing}
-          ${sel == null ? nothing : svg`<rect class="sel" x=${X(sel)} y=${TT} width=${bw} height=${ih} rx=${Math.min(5, bw * 0.3)}></rect>`}
-          ${bu.map((_, i) => { let y = TT + ih; return parts.map(([a, c]) => { const v = a[i]; if (!(v > 0.004)) return nothing; const H2 = K(v); y -= H2; return svg`<rect x=${(X(i) + bw * 0.14).toFixed(1)} y=${y.toFixed(1)} width=${(bw * 0.72).toFixed(1)} height=${Math.max(1, H2 - 0.7).toFixed(1)} rx=${Math.min(2.5, bw * 0.18)} style="fill:${c}" opacity=${sel == null || sel === i ? 1 : 0.76}></rect>`; }); })}
-          ${line.map((p) => svg`<path d="${curve(p)}V${TT + ih}H${p[0][0]}Z" fill="url(#${id})" opacity=".1"></path><path d=${curve(p)} fill="none" stroke="url(#${id})" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>`)}
-          ${hourly ? Array.from({ length: n }, (_, j) => new Date(at(j))).map((d, j) => svg`${d.getHours() === 0 && j > 0 ? svg`<path class="mid" d="M${X(j)} ${TT - 6}V${TT + ih}"></path><text class="b" x=${X(j) + 4} y=${TT - 9}>${+d === tEnd ? this._mT("tomorrow") : df(L, d, { weekday: "short" })}</text>` : nothing}${d.getHours() % every === 0 ? svg`<text x=${X(j + 0.5)} y=${h - 5} text-anchor="middle">${d.getHours()}</text>` : nothing}`) : bu.map((b, j) => (j % skip ? nothing : svg`<text x=${X(j + 0.5)} y=${h - 5} text-anchor="middle">${df(L, new Date(b.t), x.e.period === "month" ? { month: "short" } : n <= 7 ? { weekday: "short" } : { day: "numeric" })}</text>`))}
-          ${mk.map(([j, c, s, up]) => { const v = pr[j] * 100, x0 = Math.max(ML + 23, Math.min(W - MR - 23, X(j + 0.5))), y = up ? Math.max(1, Y(v) - 23) : Math.min(TT + ih - 17, Y(v) + 8); return svg`<circle cx=${X(j + 0.5)} cy=${Y(v)} r="3.6" fill=${c}></circle><rect x=${x0 - 23} y=${y} width="46" height="16" rx="8" fill=${c}></rect><text class="mk" x=${x0} y=${y + 11.7} text-anchor="middle">${s} ${this._mN(v, 1)}</text>`; })}
-          ${cur >= 0 && cur < n ? svg`<path class="nl" d="M${X((now - from) / step)} ${TT}V${TT + ih}"></path>` : nothing}
-          ${sel != null && pr[sel] != null ? svg`<circle cx=${X(sel + 0.5)} cy=${Y(pr[sel] * 100)} r="5" fill=${this._mTone(x, pr[sel])} stroke="#fff" stroke-width="1.8"></circle>` : nothing}</svg>` };
-        this._mChartMemo[W + "x" + h] = body;
+      const drag = (e) => { const el = e.currentTarget; if (e.type === "pointerdown") { try { el.setPointerCapture(e.pointerId); } catch (z) { /* synthetic event */ } this._mDrag = true; } else if (e.type !== "pointermove") { this._mDrag = false; return; } else if (!this._mDrag) return; const r = el.getBoundingClientRect(), t = from + ((e.clientX - r.left - ML) / (r.width - ML - MR)) * (to - from), i = cells.findIndex((q) => t < q[1]); move(i < 0 ? n - 1 : i); };
+      const val = (c, v, u, dec, round) => (v == null || isNaN(v) ? nothing : html`<span><i class=${round ? "c" : ""} style="background:${c}"></i>${this._mN(v, dec)} ${u}</span>`), fcAt = (i) => { const p = i == null || !hourly ? null : d.fc.find((q) => mid(i) >= q.t && mid(i) < q.t + HOUR); return p ? p.v / 1000 : null; };
+      const ct = live && x.price.cur != null ? x.price.cur * 100 : ((v) => (v == null ? null : v * 100))(at(pr, sel)), sv = live && x.v.solar != null ? pos(x.v.solar) / 1000 : hourly ? at(sun, sel) : bi == null || bi < 0 ? null : x.S[bi], sc = live && x.v.soc != null ? x.v.soc : at(soc, sel), wh = bi != null && bi >= 0 ? bu[bi] : null, eur = sel == null ? x.e.costs?.total : hourly || bi < 0 ? null : x.e.bcost?.[bi];
+      const read = html`<div class="now ${all ? "two" : ""}" aria-live="polite"><b>${sel == null ? T("total") : live ? T("now") : !hourly && sel === cur && x.e.period === "day" ? T("today") : lab(sel)}</b>${avg == null ? nothing : html`<span>Ø ${this._mN(avg, 1)} ct</span>`}${on("price") ? val(ct == null ? "" : this._mTone(x, ct / 100), ct, "ct", 1, true) : nothing}${on("sun") ? val(PV, sel == null ? x.T.sun : sv, sel == null ? "kWh" : unit, 2) : nothing}${(topic === "sun" || on("fc")) && fcAt(sel) != null ? html`<span class="fcv"><i style="background:none;box-shadow:inset 0 0 0 2px ${PV}"></i>${this._mN(fcAt(sel), 2)} kW</span>` : nothing}${on("battery") ? val(BAT, sc, "%", 0) : nothing}${useB ? (all ? val(IN, sel == null ? x.T.home : live && x.home != null ? x.home / 1000 : wh ? rate(x.homeB[bi], wh) : null, sel == null ? "kWh" : unit, 2) : parts.map(([a, c]) => { const v = sel == null ? sum(a) : wh ? rate(a[bi], wh) : null; return v > 0.004 ? val(c, v, sel == null ? "kWh" : unit, 2) : nothing; })) : nothing}${eur == null || !useB ? nothing : html`<em>${this._mN(eur, 2)} €</em>`}${this._ms == null ? hourly && live && topic === "price" ? html`<em>${T("till", clock(cells[sel][1]))}</em>` : nothing : html`<button class="bk0" @click=${() => { this._ms = null; this.requestUpdate(); }}>${T(cur >= 0 ? (hourly ? "now" : "today") : "total")}</button>`}</div>`;
+      const key = [topic, off, W, h, n, from, to, x.e.fetched, Math.floor(x.now / 60000), x.price.pts.length, d.fc.length, L, x.stale, d.loaded, sun.length && sun.findLast((v) => v != null), soc.length && soc.findLast((v) => v != null), plans.map((p) => p.t + p.name + p.color).join()].join("|");
+      this._mChartMemo ||= {}; const slot = `${W}x${h}${opt.topic || ""}`; let body = this._mChartMemo[slot];
+      if (!body || body.key !== key) {
+        const id = `mp${this._uid}-${h}`, stepP = [1, 2, 5, 10, 20, 50].find((s) => (hi - lo) / s <= 4) ?? 100, tx = (v, y) => svg`<path class="gl" d="M${ML} ${y}H${W - MR}"></path><text x=${ML - 5} y=${y + 3.5} text-anchor="end">${v}</text>`, kt = (v) => this._mN(v, v % 1 ? ((v * 10) % 1 ? 2 : 1) : 0);
+        const grid = hasP ? Array.from({ length: Math.floor(hi / stepP) - Math.ceil(lo / stepP) + 1 }, (_, j) => (Math.ceil(lo / stepP) + j) * stepP).map((v) => tx(this._mN(v, 0), Y(v))) : on("battery") && !hasK ? [0, 50, 100].map((v) => tx(v, Z(v))) : hasK && !all ? [0, 0.5, 1].map((q) => tx(kt(kMax * q), K(kMax * q))) : [];
+        // stepped price line, one piece per known stretch
+        const steps = []; if (hasP) pr.forEach((q, i) => { if (q == null) return; const y = Y(q * 100).toFixed(1), a = X(from + i * fs).toFixed(1), b = X(from + (i + 1) * fs).toFixed(1); if (i && pr[i - 1] != null) steps[steps.length - 1].d += `V${y}H${b}`; else steps.push({ a, d: `M${a} ${y}H${b}` }); steps[steps.length - 1].b = b; });
+        const runs = (a, y) => { const o = []; a.forEach((v, i) => { if (v == null) return; const p = [X(Math.min(from + (i + 0.5) * fs, x.past ? Infinity : Math.max(x.now, from + i * fs))), y(v)]; if (i && a[i - 1] != null) o[o.length - 1].push(p); else o.push([p]); }); return o; };
+        const area = (a, y, c, fill) => runs(a, y).map((p) => svg`${fill ? svg`<path d="${curve(p)}V${B}H${p[0][0].toFixed(1)}Z" style="fill:${c}" opacity=${fill}></path>` : nothing}<path d=${curve(p)} fill="none" style="stroke:${c}" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"></path>`);
+        const bars = (list, op) => bu.map((b, i) => { let y = B; const x0 = X(b.t), bw = X(b.e) - x0; return list.map(([a, c]) => { const v = rate(a[i], b); if (!(v > 0.004)) return nothing; const H2 = B - K(v); y -= H2; return svg`<rect x=${(x0 + bw * 0.12).toFixed(1)} y=${y.toFixed(1)} width=${(bw * 0.76).toFixed(1)} height=${Math.max(1, H2 - 0.7).toFixed(1)} rx=${Math.min(2.5, bw * 0.18)} style="fill:${c}" opacity=${op}></rect>`; }); });
+        const fcP = d.fc.map((p) => [X(p.t + HOUR / 2), K(p.v / 1000)]), showF = (topic === "sun" || on("fc")) && fcP.length > 1 && hourly;
+        // highest and lowest price: per day for up to two days, otherwise once
+        const marks = [], days = hasP && mm ? (to - from < 2.2 * DAY ? Array.from({ length: Math.max(1, Math.round((to - from) / DAY)) }, (_, k) => [plus(from, k), plus(from, k + 1)]) : [[from, to]]) : [], put = [-99, -99];
+        days.forEach(([a, b]) => { const ix = pr.map((q, i) => [q, i]).filter(([q, i]) => q != null && from + i * fs >= a && from + i * fs < b); if (ix.length < 2) return; [ix.reduce((p, q) => (q[0] > p[0] ? q : p)), ix.reduce((p, q) => (q[0] < p[0] ? q : p))].forEach(([q, i], k) => { const cx = X(from + (i + 0.5) * fs), x0 = Math.min(W - 24, Math.max(ML + 24, cx, put[k] + 49)); put[k] = x0; marks.push(svg`<circle cx=${cx} cy=${Y(q * 100)} r="3.6" fill=${k ? "var(--m-lo)" : "var(--m-hi)"}></circle><rect x=${x0 - 23} y=${Y(q * 100) + (k ? 8 : -24)} width="46" height="16" rx="8" fill=${k ? "var(--m-lo)" : "var(--m-hi)"}></rect><text class="mk" x=${x0} y=${Y(q * 100) + (k ? 19.7 : -12.3)} text-anchor="middle">${k ? "▼" : "▲"} ${this._mN(q * 100, 1)}</text>`); }); });
+        // recommended runs: coloured stretch under the curve, the device sits on the curve
+        const used = [], rec = plans.map((p, j) => { const a = X(Math.max(from, p.t)), b = X(Math.min(to, p.e)), m = (a + b) / 2, i = Math.max(0, Math.min(d.fn - 1, Math.floor(((p.t + p.e) / 2 - from) / fs))), y0 = Y((pr[i] ?? lo / 100) * 100); let lv = 0; while (used.some((u) => Math.abs(u[0] - m) < 25 && u[1] === lv)) lv++; used.push([m, lv]); return { ...p, a, b, x: Math.max(ML + 12, Math.min(W - MR - 12, m)), y: Math.max(TT + 4, y0 - 17 - lv * 25), j }; });
+        const every = [2, 3, 4, 6, 12].find((q) => ((to - from) / HOUR / q) * 25 <= iw) ?? 24, hours = hourly ? Array.from({ length: Math.round((to - from) / HOUR) }, (_, j) => from + j * HOUR) : [], skip = Math.max(1, Math.ceil(n / (W / 44)));
+        body = { key, rec, tpl: html`<svg class="ch" width=${W} height=${h} role="img" aria-label=${this._mTopics(x).find((q) => q[0] === topic)?.[1] || ""}>
+          ${hasP ? svg`<defs><linearGradient id=${id} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1=${Y(hi)} y2=${Y(lo) + 0.01}><stop offset="0" stop-color="var(--m-hi)"></stop><stop offset=".5" stop-color="var(--m-mid)"></stop><stop offset="1" stop-color="var(--m-lo)"></stop></linearGradient></defs>` : nothing}
+          ${grid}<path class="gl" d="M${ML} ${B}H${W - MR}"></path><text x=${ML - 5} y="10" text-anchor="end">${hasP ? "ct" : on("battery") && !hasK ? "%" : all ? "" : unit}</text>${all && hasK ? svg`<text x=${W - MR + 5} y="10">${unit}</text>${[0.5, 1].map((q) => svg`<text x=${W - MR + 5} y=${K(kMax * q) + 3.5}>${kt(kMax * q)}</text>`)}` : nothing}
+          ${useB ? bars(parts, all ? 0.5 : 0.92) : nothing}${sunBars ? bars([[x.S, PV]], 0.92) : nothing}
+          ${rec.map((p) => svg`<rect x=${p.a} y=${TT} width=${Math.max(2, p.b - p.a)} height=${ih} style="fill:${p.color}" opacity=".13"></rect><rect x=${p.a} y=${B - 4 - p.j * 5} width=${Math.max(3, p.b - p.a)} height="4" rx="2" style="fill:${p.color}"></rect>`)}
+          ${showF ? svg`${all ? nothing : svg`<path d="${curve(fcP)}V${B}H${fcP[0][0]}Z" style="fill:${PV}" opacity=".1"></path>`}<path d=${curve(fcP)} fill="none" style="stroke:${PV}" stroke-width="1.8" stroke-dasharray="4 4"></path>` : nothing}
+          ${on("sun") && hourly ? area(sun, K, PV, all ? 0 : 0.4) : nothing}${on("battery") ? area(soc, Z, BAT, all ? 0 : 0.2) : nothing}
+          ${steps.map((p) => svg`${all ? nothing : svg`<path d="${p.d}V${B}H${p.a}Z" fill="url(#${id})" opacity=".12"></path>`}<path d=${p.d} fill="none" stroke="url(#${id})" stroke-width="2.2" stroke-linejoin="round"></path>`)}
+          ${hourly ? hours.map((t) => { const q = new Date(t).getHours(); return svg`${q === 0 ? svg`${t > from ? svg`<path class="mid" d="M${X(t)} ${TT - 10}V${B}"></path>` : nothing}<text class="b" x=${X(t) + 4} y="10">${t === day0() ? T("today") : t === tomorrow() ? T("tomorrowL") : df(L, new Date(t), { weekday: "short", day: "numeric", month: "short" })}</text>` : nothing}${q % every === 0 ? svg`<text x=${X(t)} y=${h - 5} text-anchor=${t === from ? "start" : "middle"}>${q}</text>` : nothing}`; }) : bu.map((b, j) => (j % skip ? nothing : svg`<text x=${X((b.t + b.e) / 2)} y=${h - 5} text-anchor="middle">${df(L, new Date(b.t), x.e.period === "month" ? { month: "short" } : n <= 7 ? { weekday: "short" } : { day: "numeric" })}</text>`))}
+          ${cur >= 0 && hourly ? svg`<path class="nl" d="M${X(x.now)} ${TT - 8}V${B}"></path><rect x=${Math.max(ML, Math.min(W - 38, X(x.now) - 19))} y=${TT - 24} width="38" height="16" rx="8" style="fill:var(--m-ink)"></rect><text class="mk nk" x=${Math.max(ML, Math.min(W - 38, X(x.now) - 19)) + 19} y=${TT - 12.3} text-anchor="middle">${T("now")}</text>` : nothing}${marks}</svg>${rec.map((p) => html`<span class="rm" style="left:${p.x}px;top:${p.y}px;--k:${p.color}" title="${p.name}, ${this._mClock(p.t)}">${ico(p.icon, 14)}</span>`)}` };
+        this._mChartMemo[slot] = body;
       }
-      const sl = sel ?? n - 1;
-      return html`${read}<div class="cw ${x.stale ? "stale" : ""}" @pointerdown=${drag} @pointermove=${drag} @pointerup=${drag} @pointercancel=${drag}>${body.tpl}</div>
-        <div class="sl ${sel == null ? "off" : ""}" role="slider" tabindex="0" aria-label=${this._mT("pick")} aria-valuemin="0" aria-valuemax=${n - 1} aria-valuenow=${sl} aria-valuetext=${lab(Math.min(sl, n - 1))} style="--l:${ML}px;--rr:${MR}px;--q:${(sl + 0.5) / n}" @pointerdown=${drag} @pointermove=${drag} @pointerup=${drag} @pointercancel=${drag} @keydown=${(e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); move(sl + d); } }}><i></i><b></b></div>`;
+      const sl = sel ?? n - 1, q = (mid(sl) - from) / (to - from), sx = X(mid(sl)), empty = topic === "price" ? !hasP : topic === "battery" ? !soc.some((v) => v != null) : false;
+      const over = sel == null || (live && hourly) ? nothing : html`<svg class="ov" width=${W} height=${h} aria-hidden="true">${hourly ? svg`<path class="cl2" d="M${sx} ${TT - 8}V${B}"></path>` : svg`<rect class="sel" x=${X(cells[sel][0])} y=${TT} width=${X(cells[sel][1]) - X(cells[sel][0])} height=${ih} rx="5"></rect>`}${[[hasP && ct != null, Y(ct), ct == null ? "" : this._mTone(x, ct / 100)], [on("battery") && sc != null, Z(sc), BAT], [on("sun") && hourly && sv != null, K(sv), PV]].map(([ok, y, c]) => (ok ? svg`<circle cx=${sx} cy=${y} r="4.8" style="fill:${c}" stroke="#fff" stroke-width="1.8"></circle>` : nothing))}</svg>`;
+      return html`${opt.switch === false ? nothing : html`<div class="tps">${this._mSeg(this._mTopics(x), topic, (v) => this._mSet("topic", v), T("design"))}</div>`}${all ? html`<div class="chs">${[["price", T("price"), "var(--m-mid)", x.price.on], ["sun", T("sun"), PV, x.c.solar_power], ["fc", T("forecast"), PV, d.fc.length], ["battery", T("battery"), BAT, x.c.battery_soc], ["use", T("useT"), IN, true]].filter((c) => c[3]).map(([k, l, c]) => html`<button aria-pressed=${on(k)} style="--k:${c}" @click=${() => { const s = new Set(off.filter(Boolean)); s.has(k) ? s.delete(k) : s.add(k); this._mSet("off", [...s].join(",")); }}><i class=${k === "fc" ? "o" : ""}></i>${l}</button>`)}</div>` : opt.figures === false ? nothing : this._mFigures(x, topic, d)}
+        ${read}<div class="cw ${x.stale ? "stale" : ""}" @pointerdown=${drag} @pointermove=${drag} @pointerup=${drag} @pointercancel=${drag}>${body.tpl}${over}${empty ? html`<div class="nod">${T(d.loaded || topic === "price" ? "noData" : "loading")}</div>` : nothing}</div>
+        <div class="sl ${sel == null ? "off" : ""}" role="slider" tabindex="0" aria-label=${T("pick")} aria-valuemin="0" aria-valuemax=${n - 1} aria-valuenow=${sl} aria-valuetext=${lab(Math.min(sl, n - 1))} style="--l:${ML}px;--rr:${MR}px;--q:${q}" @pointerdown=${drag} @pointermove=${drag} @pointerup=${drag} @pointercancel=${drag} @keydown=${(e) => { const s = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (s) { e.preventDefault(); e.stopPropagation(); move(sl + s); } }}><i></i><b></b></div>${this._mLegend(x, topic, d, plans)}`;
     },
-    _mLegend(x) { const l = [[this._mT("sun"), PV, sum(x.self)], [this._mT("battery"), BAT, sum(x.B.pos)], [this._mT("import"), IN, sum(x.G.pos)], [this._mT("feed"), OUT, sum(x.G.neg)]].filter((q) => q[2] > 0.01); return html`<div class="lg">${l.map((q) => html`<span><i style="background:${q[1]}"></i>${q[0]}</span>`)}${x.price.on && x.e?.period === "hour" ? html`<span><u></u>${this._mT("price")}</span>` : nothing}</div>`; },
+    /** The three figures above a topic. */
+    _mFigures(x, topic, d) {
+      const T = (k, ...a) => this._mT(k, ...a), K = (v) => this._mK(v), f = [], add = (v, l, c) => f.push([v, l, c]);
+      if (topic === "price") { const box = (a, l) => { const p = priceSteps(x.price.pts, a, 96, 900000).filter((q) => q != null); return p.length ? html`<div class="dy"><b>${l}</b><span style="color:var(--m-lot)">▼ ${this._mN(Math.min(...p) * 100, 1)} ct</span><span style="color:var(--m-hi)">▲ ${this._mN(Math.max(...p) * 100, 1)} ct</span></div>` : nothing; }, l = [box(day0(), T("today")), box(tomorrow(), T("tomorrowL"))].filter((q) => q !== nothing); return x.P || x.range === "week" || !l.length ? nothing : html`<div class="dys" style="grid-template-columns:repeat(${l.length},1fr)">${l}</div>`; }
+      if (topic === "sun") { add(K(x.P || x.range === "week" ? x.T.sun : x.daily.solar ?? x.T.sun), T("made"), PV); if (!x.P && x.range !== "week" && d.fc.length) { const a = (p, q) => sum((this._forecastPoints() || []).map((r) => (r.wh / 1000) * Math.max(0, Math.min(1, (Math.min(q, r.t + HOUR) - Math.max(p, r.t)) / HOUR)))); add(K(a(x.now, tomorrow())), T("restDay")); add(K(a(tomorrow(), plus(tomorrow(), 1))), T("fcTom")); } else if (x.T.out > 0.01) add(K(x.T.out), T("feed"), OUT); }
+      if (topic === "battery") { if (!x.past && x.v.soc != null) add(`${this._mN(x.v.soc, 0)} %`, x.bat < -x.thr ? `${T("loads")} ${this._mW(-x.bat)}` : x.bat > x.thr ? `${T("supplies")} ${this._mW(x.bat)}` : T("level"), BAT); const dl = !x.P && x.range !== "week"; add(K(dl ? x.daily.battIn ?? x.T.cha : x.T.cha), T("charged")); add(K(dl ? x.daily.battOut ?? x.T.dis : x.T.dis), T("supplied")); }
+      if (topic === "use") { add(K(x.P || x.range === "week" ? x.T.home : x.daily.home ?? x.T.home), T("useT")); add(K(x.T.in), T("fromGrid"), IN); add(K(Math.max(0, x.T.home - x.T.in)), T("own"), PV); }
+      return f.length ? html`<div class="s3 fg" style="grid-template-columns:repeat(${f.length},1fr)">${f.map(([v, l, c]) => html`<div><b style=${c ? `color:${c}` : ""}>${v}</b><span>${l}</span></div>`)}</div>` : nothing;
+    },
+    _mLegend(x, topic, d, plans = []) {
+      const l = topic === "use" ? [[this._mT("sun"), PV, sum(x.self)], [this._mT("battery"), BAT, sum(x.B.pos)], [this._mT("import"), IN, sum(x.G.pos)], [this._mT("feed"), OUT, sum(x.G.neg)]].filter((q) => q[2] > 0.01) : topic === "sun" ? [[this._mT("made"), PV]] : [];
+      return html`<div class="lg">${l.map((q) => html`<span><i style="background:${q[1]}"></i>${q[0]}</span>`)}${topic === "sun" && d.fc.length && d.hourly ? html`<span><u class="da"></u>${this._mT("forecast")}</span>` : nothing}${topic === "price" ? plans.map((p) => html`<span><i style="background:${p.color}"></i>${p.name} ${p.t <= x.now ? this._mT("now").toLowerCase() : this._mClock(p.t)}</span>`) : nothing}</div>`;
+    },
 
     // ---------- devices ----------
     _mDevices(x, W, opt = {}) {
       if (!x.devs.length) return nothing;
       const T = (k, ...a) => this._mT(k, ...a), can = x.single && x.ok && (x.e.period === "hour"), want = this._mGet("dev"), view = want === "clock" && !can ? "list" : want;
-      const items = [["list", "mdi:format-list-bulleted", T("list")], ...(can ? [["clock", "mdi:clock-outline", T("clock")]] : []), ["flow", "mdi:chart-sankey", T("flow")]];
+      const items = [["list", "mdi:format-list-bulleted", T("list")], ["pie", "mdi:chart-donut", T("pie")], ["bars", "mdi:chart-bar-stacked", T("perDay")], ...(can ? [["clock", "mdi:clock-outline", T("clock")]] : []), ["flow", "mdi:chart-sankey", T("flow")]];
       const label = x.P ? x.P.label : x.range === "week" ? T("week") : T("today"), all = [...x.devs, x.loose].filter((d) => d.kwh > 0.004 || (d.w || 0) > 15).sort((a, b) => b.kwh - a.kwh || (b.w || 0) - (a.w || 0));
-      return html`<div class="mdev"><div class="sep">${ico("mdi:power-socket-de", 19, DEV)}<h3>${T("devices")}</h3><small>${label}, ${this._mK(x.range === "week" || x.daily.home == null ? x.T.home : x.daily.home)}</small><i></i>${this._mIcons(items, view, (v) => this._mSet("dev", v))}</div>
-        ${!x.ok ? html`<div class="empty2">${T("loading")}</div>` : view === "clock" ? this._mClockView(x, Math.min(W, opt.max || 344), all) : view === "flow" ? this._mSankey(x, W, all) : this._mList(x, all, opt.count || 6)}</div>`;
+      return html`<div class="mdev"><div class="sep">${ico("mdi:power-socket-de", 19, DEV)}<h3>${T("devices")}</h3><small>${view === "bars" ? "" : `${label}, ${this._mK(x.range === "week" || x.daily.home == null ? x.T.home : x.daily.home)}`}</small><i></i>${this._mIcons(items, view, (v) => { this._mPick = null; this._mSet("dev", v); })}</div>
+        ${!x.ok ? html`<div class="empty2">${T("loading")}</div>` : view === "clock" ? this._mClockView(x, Math.min(W, opt.max || 344), all) : view === "flow" ? this._mSankey(x, W, all) : view === "pie" ? this._mPieView(x, W, all, opt.count || 6) : view === "bars" ? this._mDayBars(x, W) : this._mList(x, all, opt.count || 6)}</div>`;
     },
-    _mList(x, all, count) {
-      if (!all.length) return html`<div class="empty2">${this._mT("noData")}</div>`; const top = Math.max(0.001, all[0].kwh), shown = this._mAll ? all : all.slice(0, count);
-      return html`<div class="g1">${shown.map((d) => { const open = this._mOpen === d.i; return html`<div class="t dv ${open ? "open" : ""}" style="--k:${d.color}"><button class="dr" aria-expanded=${open} @click=${() => { this._mOpen = open ? null : d.i; this.requestUpdate(); }}><i class="fl" style="width:${(d.kwh / top) * 100}%"></i>${sym(d.icon, d.color)}<span class="tx"><b>${d.name}</b><small>${[d.w == null || x.past ? "" : this._mW(d.w), d.kids.length ? this._mT("kids", d.kids.join(", ")) : "", isNaN(d.soc ?? NaN) ? "" : `${this._mN(d.soc, 0)} %`].filter(Boolean).join(", ") || " "}</small></span><span class="rt"><b>${this._mK(d.kwh)}</b><small>${d.eur == null ? `${this._mN((d.kwh / Math.max(0.001, x.T.home)) * 100, 0)} %` : `${this._mN(d.eur, 2)} €`}</small></span></button>${open ? this._mDetail(x, d) : nothing}</div>`; })}
+    /** Donut of all devices; the tapped one moves to the top of the list and is highlighted. */
+    _mPieView(x, W, all, count) {
+      const l = all.filter((d) => d.kwh > 0.004); if (!l.length) return html`<div class="empty2">${this._mT("noData")}</div>`;
+      const S = 250, c = S / 2, r0 = 78, r1 = 114, tot = sum(l.map((d) => d.kwh)), pick = l.find((d) => d.i === this._mPick), P = (r, a) => `${(c + r * Math.cos(a)).toFixed(2)} ${(c + r * Math.sin(a)).toFixed(2)}`, tap = (i) => { this._mPick = this._mPick === i ? null : i; this.requestUpdate(); }; let a = -Math.PI / 2;
+      const eur = pick ? pick.eur : x.e.costs?.total;
+      return html`<div class="pie"><svg width=${S} height=${S} role="img" aria-label=${this._mT("pie")}>${l.map((d) => { const w = Math.min(d.kwh / tot, 0.9999) * 2 * Math.PI, g = Math.min(0.011, w * 0.2), A = a + g, E = a + w - g, big = w - 2 * g > Math.PI ? 1 : 0, o = pick === d ? r1 + 8 : r1; a += w; return svg`<path @click=${() => tap(d.i)} d="M${P(o, A)}A${o} ${o} 0 ${big} 1 ${P(o, E)}L${P(r0, E)}A${r0} ${r0} 0 ${big} 0 ${P(r0, A)}Z" style="fill:${d.color}" opacity=${!pick || pick === d ? 1 : 0.32}><title>${d.name}: ${this._mK(d.kwh)}</title></path>`; })}</svg>
+        <button class="pc" @click=${() => { this._mPick = null; this.requestUpdate(); }}>${pick ? ico(pick.icon, 25, pick.color) : html`<small>${this._mT("total")}</small>`}<b>${this._mK(pick ? pick.kwh : tot)}</b><small>${pick ? `${pick.name}, ${this._mN((pick.kwh / tot) * 100, 0)} %` : ""}</small>${eur == null ? nothing : html`<small>${this._mN(eur, 2)} €</small>`}</button></div>${this._mList(x, pick ? [pick, ...all.filter((d) => d !== pick)] : all, count, { pick: pick?.i ?? null, tap, top: l[0].kwh })}`;
+    },
+    /** Stacked bars per day: the chosen days, or the week up to the chosen day. */
+    _mDayBars(x, W) {
+      const T = (k) => this._mT(k), own = x.e.period === "day" || x.e.period === "month", end = x.P ? x.P.end : x.now, spec = !x.past ? { id: "p7", start: plus(day0(), -6), end: x.now } : { id: `d${x.P.end}`, start: plus(x.P.end, -7), end: x.P.end, past: true };
+      const e = own ? x.e : this._devEnergy(spec); if (!e?.loaded || (!own && e.stale)) return html`<div class="empty2">${T("loading")}</div>`;
+      const b = e.buckets, n = b.length, devs = x.devs.map((d) => ({ d, v: e.per.find((q) => q.d.idx === d.i)?.vals.map((q) => q || 0) || new Array(n).fill(0) })), rest = { d: x.loose, v: e.home.map((h, i) => Math.max(0, h - sum(devs.map((q) => q.v[i])))) }, tot = (r) => sum(r.v), cur = !own && !x.past && x.spec.id === "today"; if (cur) [...devs, rest].forEach((r) => { r.v[n - 1] = r.d.kwh; }); const rows = [...devs, rest].filter((r) => tot(r) > 0.004).sort((p, q) => tot(q) - tot(p));
+      if (!rows.length) return html`<div class="empty2">${T("noData")}</div>`;
+      const day = b.map((_, i) => sum(rows.map((r) => r.v[i]))), mx = Math.max(0.1, ...day), h = 240, B = h - 20, ML = 26, bw = (W - ML - 4) / n, stp = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((s) => mx / s <= 4) ?? 2000, K = (v) => (v / mx) * (B - 22), L = this._mLang(), pk = this._mBar === undefined ? n - 1 : this._mBar != null && this._mBar < n ? this._mBar : null, mon = e.period === "month";
+      const nm = (i, long) => (!mon && !(long === 0) && b[i].t === day0() ? T("today") : df(L, new Date(b[i].t), mon ? { month: long ? "long" : "short" } : long ? { weekday: "long", day: "numeric", month: "short" } : n > 8 ? { day: "numeric" } : { weekday: "short" })) + (!long && !mon && n <= 8 && bw > 40 && b[i].t !== day0() ? ` ${new Date(b[i].t).getDate()}.` : ""), skip = Math.ceil(n / (W / 34)), of = (r) => (pk == null ? tot(r) : r.v[pk]), sum2 = pk == null ? sum(day) : day[pk], eur = pk == null ? e.costs?.total : cur && pk === n - 1 ? x.e.costs?.total : e.bcost?.[pk], shown = rows.filter((r) => of(r) > 0.004).sort((p, q) => of(q) - of(p));
+      return html`<div class="now"><b>${pk == null ? `${nm(0)} – ${nm(n - 1)}` : nm(pk, true)}</b><span>${this._mK(sum2)}</span>${eur == null ? nothing : html`<em>${this._mN(eur, 2)} €</em>`}${pk == null ? nothing : html`<button class="bk0" @click=${() => { this._mBar = null; this.requestUpdate(); }}>${T("total")}</button>`}</div>
+        <svg class="db" width=${W} height=${h} role="img" aria-label=${T("perDay")}><text x=${ML - 5} y="10" text-anchor="end">kWh</text>${Array.from({ length: Math.floor(mx / stp) + 1 }, (_, j) => j * stp).map((v) => svg`<path class="gl" d="M${ML} ${B - K(v)}H${W - 4}"></path><text x=${ML - 5} y=${B - K(v) + 3.5} text-anchor="end">${this._mN(v, v % 1 ? 1 : 0)}</text>`)}
+        ${b.map((_, i) => { const x0 = ML + i * bw; let y = B; return svg`<g @click=${() => { this._mBar = pk === i ? null : i; this.requestUpdate(); }} opacity=${pk == null || pk === i ? 1 : 0.5}><rect x=${x0} y="0" width=${bw} height=${h} fill="transparent"></rect>${rows.map((r) => { const q = K(r.v[i]); if (q < 0.3) return nothing; y -= q; return svg`<rect x=${x0 + bw * 0.13} y=${y.toFixed(1)} width=${bw * 0.74} height=${Math.max(0.6, q - (q > 3 ? 0.8 : 0)).toFixed(1)} rx=${Math.min(2, q / 2, bw * 0.1)} style="fill:${r.d.color}"></rect>`; })}${bw > 28 && day[i] > 0 ? svg`<text class=${pk === i ? "b" : ""} x=${x0 + bw / 2} y=${y - 5} text-anchor="middle">${this._mN(day[i], 1)}</text>` : nothing}${i % skip ? nothing : svg`<text class=${pk === i ? "b" : ""} x=${x0 + bw / 2} y=${h - 5} text-anchor="middle">${nm(i)}</text>`}</g>`; })}</svg>
+        <div class="cl dl2">${shown.map((r) => html`<span><i style="background:${r.d.color}"></i><q>${r.d.name}</q><b>${this._mN(of(r), of(r) >= 100 ? 0 : of(r) < 1 ? 2 : 1)}</b></span>`)}</div>`;
+    },
+    _mList(x, all, count, o = {}) {
+      if (!all.length) return html`<div class="empty2">${this._mT("noData")}</div>`; const top = Math.max(0.001, o.top ?? all[0].kwh), shown = this._mAll ? all : all.slice(0, count);
+      return html`<div class="g1">${shown.map((d) => { const open = o.tap ? o.pick === d.i : this._mOpen === d.i; return html`<div class="t dv ${open ? "open" : ""} ${o.tap && open ? "hot" : ""}" style="--k:${d.color}"><button class="dr" aria-expanded=${open} @click=${() => { if (o.tap) return o.tap(d.i); this._mOpen = open ? null : d.i; this.requestUpdate(); }}><i class="fl" style="width:${(d.kwh / top) * 100}%"></i>${sym(d.icon, d.color)}<span class="tx"><b>${d.name}</b><small>${[d.w == null || x.past ? "" : this._mW(d.w), d.kids.length ? this._mT("kids", d.kids.join(", ")) : "", isNaN(d.soc ?? NaN) ? "" : `${this._mN(d.soc, 0)} %`].filter(Boolean).join(", ") || " "}</small></span><span class="rt"><b>${this._mK(d.kwh)}</b><small>${d.eur == null ? `${this._mN((d.kwh / Math.max(0.001, x.T.home)) * 100, 0)} %` : `${this._mN(d.eur, 2)} €`}</small></span></button>${open ? this._mDetail(x, d) : nothing}</div>`; })}
         ${all.length > count ? html`<button class="more" @click=${() => { this._mAll = !this._mAll; this.requestUpdate(); }}>${this._mAll ? this._mT("less") : this._mT("all", all.length)}</button>` : nothing}</div>`;
     },
     /** Opened row: the device's own bars, its share and the way to the full history. */
@@ -1455,19 +1552,30 @@ const MODERN = (() => {
       if (b < 0) return null; const same = nowV != null && nowV - bv < 0.004; return { t: s0 + (same ? 0 : b) * q, v: same ? nowV : bv, nowV, now: same || b === 0 };
     },
     _mPlans(x) { return this._devices().map((d, i) => { const r = RUN[d.type] || [], h = parseFloat(d.run_hours ?? r[0]), k = parseFloat(d.run_kwh ?? r[1]); return h > 0 && k > 0 && d.recommend !== false ? { d: x.devs[i], h, k, b: this._mBest(x, h) } : null; }).filter((p) => p && p.b); },
-    _mHero(x) {
+    _mHero(x, heat = true) {
       const T = (k, ...a) => this._mT(k, ...a), cur = x.price.cur; if (cur == null) return html`<div class="empty2">${T(x.price.on ? "loading" : "noPrice")}</div>`;
       const b = band(cur, x.lo, x.hi), h0 = Math.floor(x.now / HOUR) * HOUR, nx = priceSteps(x.price.pts, h0, 36, HOUR), up = nx.findIndex((q, i) => i > 0 && q != null && band(q, x.lo, x.hi) > b), dn = nx.findIndex((q, i) => i > 0 && q != null && band(q, x.lo, x.hi) < b), txt = b === 0 ? (up > 0 ? T("until", this._mClock(h0 + up * HOUR)) : T("stay")) : dn > 0 ? T("later", this._mClock(h0 + dn * HOUR)) : T("stay");
       const p = Math.max(0.03, Math.min(1, (cur - x.lo) / (x.hi - x.lo || 1))), S = 74, R = 31, C = 2 * Math.PI * R;
-      return html`<div class="hero"><div><small>${T("priceNow")}</small><strong style="color:${TONE[b]}">${this._mN(cur * 100, 1)}<em>ct</em></strong><span>${T(["cheapNow", "midNow", "dearNow"][b])}, ${txt}</span></div><span class="rgg"><svg width=${S} height=${S}><circle cx="37" cy="37" r=${R} fill="none" style="stroke:var(--m-trk)" stroke-width="6"></circle><circle cx="37" cy="37" r=${R} fill="none" style="stroke:${TONE[b]}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C * p} ${C}" transform="rotate(-90 37 37)"></circle></svg>${ico("mdi:cash", 27, TONE[b])}</span></div>${this._mHeat(x)}`;
+      return html`<div class="hero"><div><small>${T("priceNow")}</small><strong style="color:${TONE[b]}">${this._mN(cur * 100, 1)}<em>ct</em></strong><span>${T(["cheapNow", "midNow", "dearNow"][b])}, ${txt}</span></div><span class="rgg"><svg width=${S} height=${S}><circle cx="37" cy="37" r=${R} fill="none" style="stroke:var(--m-trk)" stroke-width="6"></circle><circle cx="37" cy="37" r=${R} fill="none" style="stroke:${TONE[b]}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C * p} ${C}" transform="rotate(-90 37 37)"></circle></svg>${ico("mdi:cash", 27, TONE[b])}</span></div>${heat ? this._mHeat(x) : this._mFigures({ ...x, P: null, range: "" }, "price", {})}`;
     },
     _mHeat(x) {
       const d = day0(), n = Math.round((plus(d, 2) - d) / HOUR), p = priceSteps(x.price.pts, d, n, HOUR), end = p.findLastIndex((q) => q != null) + 1, m = end > 26 ? n : Math.round((plus(d, 1) - d) / HOUR), cur = Math.floor((x.now - d) / HOUR), s = this._mhs != null && this._mhs < m ? this._mhs : null;
       return html`<div class="ht">${p.slice(0, m).map((q, i) => (q == null ? html`<i class="no"></i>` : html`<i class="${i === (s ?? cur) ? "on" : ""}" title="${this._mClock(d + i * HOUR)}: ${this._mN(q * 100, 1)} ct" style="background:${TONE[band(q, x.lo, x.hi)]};opacity:${i < cur ? 0.32 : 1};height:${24 + ((q - x.lo) / (x.hi - x.lo || 1)) * 24}px" @click=${() => { this._mhs = s === i ? null : i; this.requestUpdate(); }}></i>`))}</div><div class="hx">${m > 26 ? html`<span>0</span><span>12</span><span>${this._mT("tomorrow")}</span><span>12</span><span>24</span>` : html`<span>0</span><span>6</span><span>12</span><span>18</span><span>24</span>`}</div>${s == null || p[s] == null ? nothing : html`<div class="hs"><b>${this._mClock(d + s * HOUR)}</b> ${this._mN(p[s] * 100, 1)} ct</div>`}`;
     },
+    /** Recommended runs as stretches of time, for the chart. */
+    _mMarks(x) { return this._mPlans(x).map((p) => { const t = this._mGo(p) ? x.now : p.b.t; return { t, e: t + p.h * HOUR, name: p.d.name, icon: p.d.icon, color: p.d.color }; }); },
+    _mSave(p) { return (p.b.nowV == null ? 0 : p.b.nowV - p.b.v) * p.k; },
+    _mGo(p) { return p.b.now || (p.b.nowV != null && this._mSave(p) < 0.03); },
+    /** Battery: keep the charge for the next expensive hours, or use it because it is expensive now. */
+    _mBatTip(x) {
+      const soc = this._liveV().soc, cur = x.price.cur, T = (k, ...a) => this._mT(k, ...a); if (soc == null || isNaN(soc) || cur == null) return null;
+      const h0 = Math.floor(x.now / HOUR) * HOUR, nx = priceSteps(x.price.pts, h0, 13, HOUR), b = band(cur, x.lo, x.hi), i = nx.findIndex((q, j) => j > 0 && q != null && band(q, x.lo, x.hi) === 2), k = nx.findIndex((q, j) => j > 0 && q != null && band(q, x.lo, x.hi) < 2);
+      const rest = x.c.solar_power ? sum((this._forecastPoints() || []).map((r) => (r.wh / 1000) * Math.max(0, Math.min(1, (Math.min(tomorrow(), r.t + HOUR) - Math.max(x.now, r.t)) / HOUR)))) : 0, sub = `${this._mN(soc, 0)} %${rest > 0.05 ? `, ${T("sunRest", this._mN(rest, 1))}` : ""}`;
+      if (soc < 10) return null; if (b === 2) return [sub, T("useIt"), k > 0 ? T("dearTill", this._mClock(h0 + k * HOUR)) : T("dearNow")]; return i > 0 ? [sub, T("keepIt"), T("dearFrom", this._mClock(h0 + i * HOUR))] : null;
+    },
     _mPlanList(x, max = 9) {
-      if (!x.price.on || x.past) return nothing; const l = this._mPlans(x).slice(0, max), T = (k, ...a) => this._mT(k, ...a);
-      return html`<div class="sep">${ico("mdi:clock-start", 19)}<h3>${T("start")}</h3><i></i></div>${l.length ? html`<div class="g1">${l.map((p) => { const sv = (p.b.nowV == null ? 0 : p.b.nowV - p.b.v) * p.k, go = p.b.now || (p.b.nowV != null && sv < 0.03); return html`<div class="t" style="--k:${p.d.color}"><div class="dr">${sym(p.d.icon, p.d.color)}<span class="tx"><b>${p.d.name}</b><small>${this._mN(p.h, p.h % 1 ? 1 : 0)} ${T("hours")}, ${this._mN(p.k, 1)} kWh, ${this._mN((go ? p.b.nowV ?? p.b.v : p.b.v) * p.k, 2)} €</small></span><span class="rt"><b>${go ? T("startNow") : T("from", this._mClock(p.b.t))}</b><small style="color:var(--m-lot)">${p.b.now || p.b.nowV == null ? T("cheapest") : go ? T("little") : T("saves", this._mN(sv, 2))}</small></span></div></div>`; })}</div>` : html`<p class="hint">${T("noPlan")}</p>`}`;
+      if (!x.price.on) return nothing; const l = this._mPlans(x).slice(0, max), T = (k, ...a) => this._mT(k, ...a), bt = this._mBatTip(x), row = (icon, color, name, sub, act, why) => html`<div class="t" style="--k:${color}"><div class="dr">${sym(icon, color)}<span class="tx"><b>${name}</b><small>${sub}</small></span><span class="rt"><b>${act}</b><small style="color:var(--m-lot)">${why}</small></span></div></div>`;
+      return html`<div class="sep">${ico("mdi:clock-start", 19)}<h3>${T("start")}</h3>${x.past ? html`<small>${T("fromNow")}</small>` : nothing}<i></i></div>${l.length || bt ? html`<div class="g1">${l.map((p) => { const sv = this._mSave(p), go = this._mGo(p); return row(p.d.icon, p.d.color, p.d.name, `${this._mN(p.h, p.h % 1 ? 1 : 0)} ${T("hours")}, ${this._mN(p.k, 1)} kWh, ${this._mN((go ? p.b.nowV ?? p.b.v : p.b.v) * p.k, 2)} €`, go ? T("startNow") : T("from", this._mClock(p.b.t)), p.b.now || p.b.nowV == null ? T("cheapest") : go ? T("little") : T("saves", this._mN(sv, 2))); })}${bt ? row(socIcon(this._liveV().soc), BAT, T("battery"), ...bt) : nothing}</div>` : html`<p class="hint">${T("noPlan")}</p>`}`;
     },
     _mPriceStats(x) {
       const st = (v, l) => html`<div class="st"><b>${v}</b><span>${l}</span></div>`, y = this._costFor(plus(day0(), -1), x.price.pts), tt = priceSteps(x.price.pts, day0(), 24).filter((q) => q != null), l = [];
@@ -1491,7 +1599,7 @@ const MODERN = (() => {
       const T = (k, ...a) => this._mT(k, ...a), h = Math.max(1, x.home || 0), sun = Math.min(1, pos((x.v.solar || 0) - pos(-(x.v.grid || 0)) - pos(-x.bat)) / h), s = [], ct = x.price.cur, all = [...x.devs, x.loose].filter((d) => d.kwh > 0.004).sort((a, b) => b.kwh - a.kwh), top = Math.max(0.001, all[0]?.kwh || 0), kw = Math.abs(x.home || 0) >= 1000;
       if (!x.past && x.home != null) { if (sun > 0.02) s.push(T("sSun", this._mN(sun * 100, 0))); if (x.bat > x.thr) s.push(T("sBat", this._mW(x.bat))); if (x.v.grid > x.thr) s.push(T("sGrid", this._mW(x.v.grid)) + (ct == null ? "." : T("sFor", this._mN(ct * 100, 1)))); if (x.v.grid < -x.thr) s.push(T("sOut", this._mW(-x.v.grid))); }
       const fig = [[x.cost?.eur == null ? null : `${this._mN(x.cost.eur, 2)} €`, T("costs")], [x.daily.home == null ? null : this._mK(x.daily.home), T("home")], [x.aut == null ? null : `${this._mN(x.aut * 100, 0)} %`, T("autarky")], [x.v.soc == null ? null : `${this._mN(x.v.soc, 0)} %`, T("battery")]].filter((f) => f[0]);
-      return html`<div class="ed"><div class="etop"><span>${df(this._mLang(), new Date(), { weekday: "long", hour: "2-digit", minute: "2-digit" })}</span></div><h1>${x.past ? this._mN(x.daily.home, 1) : this._mN(kw ? x.home / 1000 : x.home, kw ? 2 : 0)}<em>${x.past ? "kWh" : kw ? "kW" : "W"}</em></h1>${s.length ? html`<p>${s.join(" ")}</p>` : nothing}${this._mBars(x, W, true)}<div class="e3" style="grid-template-columns:repeat(${fig.length || 1},1fr)">${fig.map((f) => html`<div><b>${f[0]}</b><span>${f[1]}</span></div>`)}</div>${this._mRangeBar(x)}${this._mChart(x, W, 200)}
+      return html`<div class="ed"><div class="etop"><span>${df(this._mLang(), new Date(), { weekday: "long", hour: "2-digit", minute: "2-digit" })}</span></div><h1>${x.past ? this._mN(x.daily.home, 1) : this._mN(kw ? x.home / 1000 : x.home, kw ? 2 : 0)}<em>${x.past ? "kWh" : kw ? "kW" : "W"}</em></h1>${s.length ? html`<p>${s.join(" ")}</p>` : nothing}${this._mBars(x, W, true)}<div class="e3" style="grid-template-columns:repeat(${fig.length || 1},1fr)">${fig.map((f) => html`<div><b>${f[0]}</b><span>${f[1]}</span></div>`)}</div>${this._mRangeBar(x)}${this._mChart(x, W, 220)}
         <div class="el">${(this._mAll ? all : all.slice(0, 8)).map((d) => html`<button @click=${() => d.entity && this.dispatchEvent(new CustomEvent("hass-more-info", { detail: { entityId: d.entity }, bubbles: true, composed: true }))}><i style="background:${d.color}"></i><span>${d.name}</span><u><s style="width:${(d.kwh / top) * 100}%;background:${d.color}"></s></u><b>${this._mK(d.kwh)}</b><em>${d.eur == null ? "" : `${this._mN(d.eur, 2)} €`}</em></button>`)}</div>${all.length > 8 ? html`<button class="more" @click=${() => { this._mAll = !this._mAll; this.requestUpdate(); }}>${this._mAll ? T("less") : T("all", all.length)}</button>` : nothing}</div>`;
     },
     _mRender() {
@@ -1505,11 +1613,11 @@ const MODERN = (() => {
         body = html`<div class="bento" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${P("", PV, html`${sw ? this._mFlowSwitch() : nothing}${this._mFlow(x, iw)}`)}
           ${x.price.on ? P("", "var(--m-lo)", html`${this._mHero(x)}${this._mPlanList(x, 4)}`) : nothing}
           ${n === 3 && x.price.on ? P("", BAT, html`${this._mStats(x)}${this._mGet("flow") === "bars" ? this._mRings(x, iw) : this._mBars(x, iw, false, true)}`) : nothing}
-          ${P(n === 3 && !x.price.on ? "" : "w2", OUT, html`${this._mRangeBar(x)}${this._mChart(x, n === 3 && !x.price.on ? iw : two, n === 3 ? 300 : 236)}${this._mLegend(x)}${n === 3 && x.price.on ? nothing : this._mStats(x)}`)}${P(n === 2 ? "w2" : "", DEV, this._mDevices(x, n === 2 ? two : iw, { count: n === 3 ? 6 : 8 }))}</div>`;
+          ${P(n === 3 && !x.price.on ? "" : "w2", OUT, html`${this._mRangeBar(x)}${this._mChart(x, n === 3 && !x.price.on ? iw : two, n === 3 ? 320 : 270)}${n === 3 && x.price.on ? nothing : this._mStats(x)}`)}${P(n === 2 ? "w2" : "", DEV, this._mDevices(x, n === 2 ? two : iw, { count: n === 3 ? 6 : 8 }))}</div>`;
       } else {
         const page = this._mPage === "price" && x.price.on ? "price" : "overview";
         body = html`${x.price.on || sw ? html`<div class="nav">${x.price.on ? this._mSeg([["overview", T("overview")], ["price", T("price")]], page, (id) => { this._mPage = id; this._ms = null; this.requestUpdate(); }, T("design")) : html`<span></span>`}${sw && page === "overview" ? this._mFlowSwitch() : nothing}</div>` : nothing}
-          ${page === "price" ? html`${this._mHero(x)}${this._mPlanList(x)}<div class="gap"></div>${this._mPriceStats(x)}${this._mRangeBar(x)}${this._mChart(x, W)}${this._mLegend(x)}` : html`${c.show_flow === false ? nothing : this._mFlow(x, W)}${this._mStats(x)}${c.show_price === false ? nothing : html`${this._mRangeBar(x)}${this._mChart(x, W)}${this._mLegend(x)}`}${this._mDevices(x, W)}`}`;
+          ${page === "price" ? html`${this._mHero(x, false)}${this._mPlanList(x)}<div class="gap"></div>${this._mRangeBar(x)}${this._mChart(x, W, 250, { topic: "price", switch: false, figures: false })}${this._mPriceStats(x)}` : html`${c.show_flow === false ? nothing : this._mFlow(x, W)}${this._mStats(x)}${c.show_price === false && c.show_flow === false ? nothing : html`${this._mRangeBar(x)}${this._mChart(x, W)}`}${this._mDevices(x, W)}`}`;
       }
       return html`<ha-card class="m ${c.embedded ? "emb" : ""} ${c.reduce_effects ? "calm" : ""}" style="--pad:${pad}px">${c.layout === "mirror" || wide && c.embedded ? nothing : this._mHead(x)}${body}</ha-card>`;
     },
@@ -1575,6 +1683,13 @@ const MODERN = (() => {
     .rl .txt .lbl, .rl .devitem .lbl, .rl .huis .lbl, .rl .rl { font-size: 11.5px; } .rl .node .ic, .rl .huis .ic { background: none !important; border: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px currentColor, 0 0 14px color-mix(in srgb, currentColor 30%, transparent); } .rl .devitem .ic { border-radius: 50%; border-color: transparent !important; } .rl .day { font-size: 12px; font-weight: 560; }
     .rl .yaxis, .rl .xaxis .tick { font-size: 10.5px; } .rl .pmark span { border-radius: 8px; padding: 0 7px; font-size: 10px; line-height: 16px; } .rl .nowline { background: var(--primary-text-color); box-shadow: none; width: 1.5px; } .rl .nowline::before { display: none; }
     .rl .scrub input { -webkit-appearance: none; appearance: none; background: none; height: 28px; } .rl .scrub input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--rl-b); } .rl .scrub input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45); } .rl .scrub input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--rl-b); } .rl .scrub input::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #fff; }
+    .m .cw { position: relative; } .m .ov { position: absolute; left: 0; top: 0; pointer-events: none; } .m .cl2 { stroke: var(--m-ink); stroke-width: 1.5; stroke-opacity: 0.55; stroke-dasharray: 3 3; } .m .nl { stroke-width: 2; stroke-opacity: 1; } .m svg .nk { fill: var(--m-nk, #0a0b0d); } :host([data-design="light"]) .m, :host([data-design="frosted_light"]) .m { --m-nk: #fff; } .m .nod { position: absolute; inset: 40px 0 20px; display: grid; place-items: center; color: var(--m-mut); font-size: 13px; pointer-events: none; }
+    .m .rm { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--k); color: #0a0b0d; display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55); pointer-events: none; } .m .tps { display: flex; justify-content: center; padding: 6px 0 2px; } .m .tps .seg button { padding: 0 11px; } @container (max-width: 372px) { .m .tps .seg button { padding: 0 7.5px; font-size: 12px; } } .m .now.two { min-height: 50px; gap: 3px 9px; align-content: center; }
+    .m .chs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 8px 0 4px; } .m .chs button { display: flex; align-items: center; gap: 5px; height: 30px; padding: 0 8px; border-radius: 15px; font-size: 12px; font-weight: 600; background: var(--m-trk) !important; color: var(--m-mut) !important; } .m .chs i { width: 9px; height: 9px; border-radius: 3px; background: var(--k); opacity: 0.45; } .m .chs i.o { background: none; box-shadow: inset 0 0 0 2px var(--k); } .m .chs [aria-pressed="true"] { background: color-mix(in srgb, var(--k) 20%, var(--m-trk)) !important; color: var(--m-ink) !important; box-shadow: inset 0 0 0 1.5px var(--k); } .m .chs [aria-pressed="true"] i { opacity: 1; }
+    .m .fg { text-align: center; } .m .fg b { display: block; font-size: 16px; font-weight: 680; } .m .fg span { font-size: 11.5px; color: var(--m-mut); } .m .dys { display: grid; gap: 8px; margin: 8px 0 2px; } .m .dy { display: flex; flex-wrap: wrap; gap: 1px 10px; padding: 8px 14px; border-radius: 18px; background: var(--m-trk); font-size: 12.5px; font-weight: 620; font-variant-numeric: tabular-nums; } .m .dy b { width: 100%; } .m .lg u.da { background: none; height: 0; border-top: 2px dashed var(--m-pv); border-radius: 0; }
+    .m .pie { position: relative; width: 250px; margin: 6px auto 12px; } .m .pie svg { display: block; overflow: visible; } .m .pie path { cursor: pointer; transition: opacity 0.2s; } .m .pc { position: absolute; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; display: grid; align-content: center; justify-items: center; text-align: center !important; line-height: 1.25; } .m .pc b { font-size: 21px; font-weight: 700; } .m .pc small { max-width: 132px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .m .hot { box-shadow: inset 0 0 0 1.5px var(--k); background: color-mix(in srgb, var(--k) 12%, var(--m-tile)); animation: mhot 0.32s cubic-bezier(0.2, 0.85, 0.2, 1); } @keyframes mhot { from { transform: translateY(46px); opacity: 0.2; } } .m .db { display: block; } .m .db g { cursor: pointer; transition: opacity 0.2s; } .m .cl.dl2 { padding: 8px 6px 6px; } .m .cl q { quotes: none; overflow: hidden; text-overflow: ellipsis; } .m .sep .isw button { width: 31px; }
+    @media (prefers-reduced-motion: reduce) { .m .hot { animation: none; } }
   `;
   return { methods, styles, RUN };
 })();
@@ -1904,7 +2019,8 @@ class EnergyFlowPriceCardEditor extends LitElement {
       ${lay === "classic" ? pick("classic_look", "original", ["original", "rondo"]) : nothing}
       ${lay === "modern" ? html`
         ${pick("flow_view", "rings", ["rings", "bars", "house"])}
-        ${pick("devices_style", "list", ["list", "clock", "flow"])}
+        ${pick("devices_style", "list", ["list", "pie", "bars", "clock", "flow"])}
+        ${pick("chart_view", "price", ["price", "sun", "battery", "use", "all"])}
         ${pick("wide_layout", "auto", ["auto", "off"])}
         <div class="sw-row"><ha-switch .checked=${c.show_title !== false} @change=${(e) => this._toggle("show_title", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_show_title")}</span></div>
         <div class="sw-row"><ha-switch .checked=${c.show_switches !== false} @change=${(e) => this._toggle("show_switches", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_show_switches")}</span></div>` : nothing}
@@ -5830,8 +5946,8 @@ class EnergyFlowPriceCard extends LitElement {
 Object.assign(EnergyFlowPriceCard.prototype, MODERN.methods);
 customElements.define("energy-flow-price-card", EnergyFlowPriceCard);
 
-window.__EFPC_VERSION = "2.0.1";
-console.info("%c HA Energy Flow Card %c v2.0.1 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
+window.__EFPC_VERSION = "2.1.0";
+console.info("%c HA Energy Flow Card %c v2.1.0 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
 
 window.customCards = window.customCards || [];
 window.customCards.push({

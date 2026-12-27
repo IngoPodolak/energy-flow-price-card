@@ -103,7 +103,8 @@ type: custom:energy-flow-price-card
 layout: modern               # "classic" (default) | "modern" (Rondo look) | "mirror" (reduced)
 classic_look: original       # classic only: "original" | "rondo"
 flow_view: rings             # modern: "rings" | "bars" | "house"
-devices_style: list          # modern: "list" | "clock" | "flow"
+devices_style: list          # modern: "list" | "pie" | "bars" (per day) | "clock" | "flow"
+chart_view: price            # modern: topic shown first in the chart: "price" | "sun" | "battery" | "use" | "all"
 wide_layout: auto            # modern: several columns from 700 px on, "off" = one column
 show_title: true             # modern: false hides icon and title, for pop-ups with their own header
 show_switches: true          # modern: buttons for switching the energy flow view

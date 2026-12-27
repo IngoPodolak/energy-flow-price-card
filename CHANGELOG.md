@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.1.0
+
+Alles beim Aufbau „Modern“:
+
+- Diagramm mit Umschalter Preis, Sonne, Akku, Verbrauch und Kombi. In „Kombi“ lassen sich die Kurven einzeln ausblenden.
+- Neu im Diagramm: PV-Erzeugung mit Prognose für heute und morgen, Ladestand des Akkus.
+- Preis als Stufenlinie in 15-Minuten-Schritten, Hoch- und Tiefpunkt für heute und morgen getrennt.
+- Der Jetzt-Zeitpunkt ist mit einer Linie markiert.
+- Empfehlungen stehen auch auf der Preiskurve: das Gerät an seiner besten Startzeit. Neu ist ein Tipp für den Akku.
+- Fix: Empfehlungen verschwinden nicht mehr, wenn ein vergangenes Datum gewählt ist.
+- Geräte als Torte (antippen holt das Gerät in der Liste nach oben) und als Balken je Tag.
+
 ## v2.0.1
 
 - Neuer Schalter „Symbol und Titel zeigen“ (`show_title`) beim Aufbau „Modern“. Aus heißt: keine doppelte Kopfzeile in Pop-ups, die schon eine eigene haben (z. B. Bubble Card). Verbrauch, Kosten und Preis bleiben sichtbar.
