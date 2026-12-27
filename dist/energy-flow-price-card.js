@@ -248,6 +248,7 @@ const DEFAULTS = {
   classic_look: "original", // classic layout: "original" | "rondo" (shapes and colours of Rondo)
   flow_view: "rings",       // modern: "rings" | "bars" | "house"
   devices_style: "list",    // modern: "list" | "clock" | "flow"
+  show_title: true,         // modern: false = no icon and title, for pop-ups that already have a header
   wide_layout: "auto",      // modern: "auto" = several columns from 700 px on, "off"
   icon_shape: "square",   // "square" (rounded squares) | "round" (circles, Bubble Card style)
   reduce_effects: false, // true = drop the neon glow filter / text-shadow, for weaker-GPU devices
@@ -424,6 +425,7 @@ const TRANSLATIONS = {
     ed_wide_layout: "On wide screens",
     ed_wide_layout_auto: "Several columns",
     ed_wide_layout_off: "One column",
+    ed_show_title: "Show icon and title (off for pop-ups with their own header)",
     ed_show_switches: "Show buttons for switching the view",
     ed_layout_help_classic: "The familiar layout. All settings below apply to it.",
     ed_layout_help_modern: "Energy flow, prices with best start times and devices. A view chosen in the card is remembered by the browser. For the house view, your own picture can be set below.",
@@ -726,6 +728,7 @@ const TRANSLATIONS = {
     ed_wide_layout: "Op brede schermen",
     ed_wide_layout_auto: "Meerdere kolommen",
     ed_wide_layout_off: "Eén kolom",
+    ed_show_title: "Pictogram en titel tonen (uit bij pop-ups met eigen kop)",
     ed_show_switches: "Knoppen voor de weergave tonen",
     ed_layout_help_classic: "De vertrouwde indeling. Alle instellingen hieronder gelden daarvoor.",
     ed_layout_help_modern: "Energiestroom, prijzen met beste starttijd en apparaten. De browser onthoudt de in de kaart gekozen weergave. Voor het huis kan hieronder een eigen afbeelding worden gekozen.",
@@ -852,6 +855,7 @@ const TRANSLATIONS = {
     ed_wide_layout: "Auf breiten Bildschirmen",
     ed_wide_layout_auto: "Mehrere Spalten",
     ed_wide_layout_off: "Eine Spalte",
+    ed_show_title: "Symbol und Titel zeigen (aus bei Pop-ups mit eigener Kopfzeile)",
     ed_show_switches: "Knöpfe zum Umschalten der Ansicht zeigen",
     ed_layout_help_classic: "Der bisherige Aufbau. Alle Einstellungen darunter gelden dafür.",
     ed_layout_help_modern: "Energiefluss, Preis mit bester Startzeit und Geräte. Eine in der Karte gewählte Ansicht merkt sich der Browser. Für das Haus kannst du weiter unten ein eigenes Bild wählen.",
@@ -1475,7 +1479,8 @@ const MODERN = (() => {
     _mSub(x) { return [x.past ? "" : this._mW(x.home), x.daily.home != null ? `${x.P ? x.P.label : this._mT("today").toLowerCase()} ${this._mK(x.daily.home)}` : "", x.cost?.eur != null ? `${this._mN(x.cost.eur, 2)} €` : ""].filter(Boolean).join(", "); },
     _mHead(x) {
       const p = x.price.cur; if (this._config.embedded) return nothing;
-      return html`<header>${sym("mdi:lightning-bolt", "var(--m-mid)", 42)}<div class="tx"><h2>${this._config.name || this._config.title || this._mT("title")}</h2><small>${this._mSub(x)}</small></div>${p == null ? nothing : html`<button class="pr" style="--k:${this._mTone(x, p)}" @click=${() => { this._mPage = this._mPage === "price" ? "overview" : "price"; this.requestUpdate(); }} aria-label="${this._mT("priceNow")}: ${this._mN(p * 100, 1)} ct">${this._mN(p * 100, p < 0.1 ? 1 : 0)} ct</button>`}</header>`;
+      const bare = this._config.show_title === false;
+      return html`<header class=${bare ? "bare" : ""}>${bare ? nothing : sym("mdi:lightning-bolt", "var(--m-mid)", 42)}<div class="tx">${bare ? nothing : html`<h2>${this._config.name || this._config.title || this._mT("title")}</h2>`}<small>${this._mSub(x)}</small></div>${p == null ? nothing : html`<button class="pr" style="--k:${this._mTone(x, p)}" @click=${() => { this._mPage = this._mPage === "price" ? "overview" : "price"; this.requestUpdate(); }} aria-label="${this._mT("priceNow")}: ${this._mN(p * 100, 1)} ct">${this._mN(p * 100, p < 0.1 ? 1 : 0)} ct</button>`}</header>`;
     },
     /** One node in detail: the familiar line chart with its own time ranges. */
     _mNodePage(mode) {
@@ -1528,7 +1533,7 @@ const MODERN = (() => {
     .m, .m * { box-sizing: border-box; }
     .m button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; } .m :focus-visible { outline: 2.5px solid var(--m-out); outline-offset: 2px; }
     .m h2, .m h3, .m p { margin: 0; } .m small { font-size: 12px; color: var(--m-mut); } .m .i { display: grid; place-items: center; flex: none; width: var(--mdc-icon-size); height: var(--mdc-icon-size); pointer-events: none; } .m .efp-icon { width: var(--mdc-icon-size); height: var(--mdc-icon-size); } .m b { font-variant-numeric: tabular-nums; }
-    .m header { display: flex; align-items: center; gap: 10px; padding: 14px 0 8px; } .m h2 { font-size: 18px; font-weight: 640; line-height: 1.25; } .m .tx { flex: 1; min-width: 0; line-height: 1.3; } .m .tx > * { display: block; white-space: nowrap; overflow: hidden; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 20px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 20px), transparent); } .m .tx b { font-size: 13px; font-weight: 600; }
+    .m header { display: flex; align-items: center; gap: 10px; padding: 14px 0 8px; } .m header.bare { padding: 4px 0 6px; } .m h2 { font-size: 18px; font-weight: 640; line-height: 1.25; } .m .tx { flex: 1; min-width: 0; line-height: 1.3; } .m .tx > * { display: block; white-space: nowrap; overflow: hidden; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 20px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 20px), transparent); } .m .tx b { font-size: 13px; font-weight: 600; }
     .m .sym { border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--k); background: color-mix(in srgb, var(--k) 22%, var(--m-btn)); } .m .pr { height: 36px; min-width: 56px; padding: 0 13px; border-radius: 18px; background: var(--k) !important; color: #0a0b0d !important; font-weight: 700 !important; font-size: 13px !important; text-align: center; white-space: nowrap; flex: none; } .m .rb { width: 36px; height: 36px; border-radius: 50%; background: var(--m-btn); display: grid; place-items: center; }
     :host([data-design="mirror"]) .m .sym { background: none; box-shadow: inset 0 0 0 1px var(--m-line); } :host([data-design="mirror"]) .m .pr { background: none !important; color: var(--k) !important; box-shadow: inset 0 0 0 1.5px var(--k); } :host([data-design="light"]) .m .sym, :host([data-design="frosted_light"]) .m .sym { color: color-mix(in srgb, var(--k) 72%, #000); }
     .m .nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0 12px; } .m .seg, .m .isw { display: inline-flex; border-radius: 18px; padding: 3px; background: var(--m-trk); max-width: 100%; } .m .seg button { height: 30px; padding: 0 13px; border-radius: 15px; font-size: 12.5px; font-weight: 580; color: var(--m-mut); white-space: nowrap; } .m .isw button { width: 34px; height: 30px; border-radius: 15px; display: grid; place-items: center; color: var(--m-mut); } .m [aria-pressed="true"] { background: var(--m-btn) !important; color: var(--m-ink) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-ink) 14%, transparent); }
@@ -1901,6 +1906,7 @@ class EnergyFlowPriceCardEditor extends LitElement {
         ${pick("flow_view", "rings", ["rings", "bars", "house"])}
         ${pick("devices_style", "list", ["list", "clock", "flow"])}
         ${pick("wide_layout", "auto", ["auto", "off"])}
+        <div class="sw-row"><ha-switch .checked=${c.show_title !== false} @change=${(e) => this._toggle("show_title", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_show_title")}</span></div>
         <div class="sw-row"><ha-switch .checked=${c.show_switches !== false} @change=${(e) => this._toggle("show_switches", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_show_switches")}</span></div>` : nothing}
       <div class="note">${T("ed_layout_help_" + lay)}</div>
     </div>`;
@@ -5824,8 +5830,8 @@ class EnergyFlowPriceCard extends LitElement {
 Object.assign(EnergyFlowPriceCard.prototype, MODERN.methods);
 customElements.define("energy-flow-price-card", EnergyFlowPriceCard);
 
-window.__EFPC_VERSION = "2.0.0";
-console.info("%c HA Energy Flow Card %c v2.0.0 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
+window.__EFPC_VERSION = "2.0.1";
+console.info("%c HA Energy Flow Card %c v2.0.1 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
 
 window.customCards = window.customCards || [];
 window.customCards.push({

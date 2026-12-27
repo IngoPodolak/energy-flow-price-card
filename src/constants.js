@@ -217,6 +217,7 @@ export const DEFAULTS = {
   classic_look: "original", // classic layout: "original" | "rondo" (shapes and colours of Rondo)
   flow_view: "rings",       // modern: "rings" | "bars" | "house"
   devices_style: "list",    // modern: "list" | "clock" | "flow"
+  show_title: true,         // modern: false = no icon and title, for pop-ups that already have a header
   wide_layout: "auto",      // modern: "auto" = several columns from 700 px on, "off"
   icon_shape: "square",   // "square" (rounded squares) | "round" (circles, Bubble Card style)
   reduce_effects: false, // true = drop the neon glow filter / text-shadow, for weaker-GPU devices

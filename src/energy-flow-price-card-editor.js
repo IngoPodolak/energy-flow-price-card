@@ -325,6 +325,7 @@ class EnergyFlowPriceCardEditor extends LitElement {
         ${pick("flow_view", "rings", ["rings", "bars", "house"])}
         ${pick("devices_style", "list", ["list", "clock", "flow"])}
         ${pick("wide_layout", "auto", ["auto", "off"])}
+        <div class="sw-row"><ha-switch .checked=${c.show_title !== false} @change=${(e) => this._toggle("show_title", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_show_title")}</span></div>
         <div class="sw-row"><ha-switch .checked=${c.show_switches !== false} @change=${(e) => this._toggle("show_switches", e)}></ha-switch><span class="sw-lbl" @click=${(e) => e.currentTarget.previousElementSibling?.click()}>${T("ed_show_switches")}</span></div>` : nothing}
       <div class="note">${T("ed_layout_help_" + lay)}</div>
     </div>`;

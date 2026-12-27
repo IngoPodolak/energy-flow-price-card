@@ -105,6 +105,7 @@ classic_look: original       # classic only: "original" | "rondo"
 flow_view: rings             # modern: "rings" | "bars" | "house"
 devices_style: list          # modern: "list" | "clock" | "flow"
 wide_layout: auto            # modern: several columns from 700 px on, "off" = one column
+show_title: true             # modern: false hides icon and title, for pop-ups with their own header
 show_switches: true          # modern: buttons for switching the energy flow view
 show_flow: true
 show_price: true

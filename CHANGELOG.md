@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.0.1
+
+- Neuer Schalter „Symbol und Titel zeigen“ (`show_title`) beim Aufbau „Modern“. Aus heißt: keine doppelte Kopfzeile in Pop-ups, die schon eine eigene haben (z. B. Bubble Card). Verbrauch, Kosten und Preis bleiben sichtbar.
+
 ## v2.0.0
 
 - Neuer Aufbau „Modern“ (`layout: modern`) im Stil von Rondo, in allen Designs. Der bisherige Aufbau bleibt unverändert die Voreinstellung.
