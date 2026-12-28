@@ -1915,6 +1915,14 @@ class EnergyFlowPriceCard extends LitElement {
         if (Math.abs(anim.playbackRate - rate) > 0.01) anim.playbackRate = rate;
       }
     });
+    // a light pulse that runs around a corner consists of several strips: keep them in step
+    this.renderRoot?.querySelectorAll?.(".pg").forEach((g) => {
+      const n = g.childElementCount;
+      if (g._efpN === n) return;
+      g._efpN = n;
+      const an = [...g.children].map((w) => w.firstElementChild?.getAnimations?.()[0]).filter(Boolean);
+      an.slice(1).forEach((x) => { if (an[0].currentTime != null) x.currentTime = an[0].currentTime; });
+    });
   }
 
   _chartTabs() {
@@ -3439,8 +3447,8 @@ class EnergyFlowPriceCard extends LitElement {
 Object.assign(EnergyFlowPriceCard.prototype, MODERN.methods);
 customElements.define("energy-flow-price-card", EnergyFlowPriceCard);
 
-window.__EFPC_VERSION = "2.1.1";
-console.info("%c HA Energy Flow Card %c v2.1.1 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
+window.__EFPC_VERSION = "2.2.0";
+console.info("%c HA Energy Flow Card %c v2.2.0 ", "background:#7dd3fc;color:#0a1420;font-weight:700", "background:#333;color:#fff");
 
 window.customCards = window.customCards || [];
 window.customCards.push({

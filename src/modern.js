@@ -32,6 +32,16 @@ export const MODERN = (() => {
   const day0 = (t = Date.now()) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return +d; };
   const plus = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return +d; };
   const tomorrow = () => plus(day0(), 1);
+  /** Corner points of a line made of M, H, V, L and rounded corners (Q). */
+  const wirePoints = (d) => {
+    const p = []; let x = 0, y = 0;
+    for (const [, c, n] of d.matchAll(/([MHVLQ])([^MHVLQ]*)/g)) {
+      const a = n.trim().split(/[ ,]+/).map(Number);
+      if (c === "H") x = a[0]; else if (c === "V") y = a[0]; else { if (c === "Q") p.push([a[0], a[1]]); [x, y] = a.slice(-2); }
+      p.push([x, y]);
+    }
+    return p.filter((q, i) => { const a = p[i - 1], b = p[i + 1]; return !(a && b && Math.abs((q[0] - a[0]) * (b[1] - q[1]) - (q[1] - a[1]) * (b[0] - q[0])) < 0.01); });
+  };
   const sum = (a) => a.reduce((x, y) => x + (y || 0), 0);
   const pos = (v) => Math.max(0, v || 0);
   const fmts = {};
@@ -134,10 +144,24 @@ export const MODERN = (() => {
     _mEv(key) { const e = this._nodeEvents(key); return e; },
     _mSeg(items, cur, run, label) { return html`<div class="seg" role="group" aria-label=${label || ""}>${items.map(([id, l]) => html`<button aria-pressed=${id === cur} @click=${() => run(id)}>${l}</button>`)}</div>`; },
     _mIcons(items, cur, run) { return html`<div class="isw" role="group">${items.map(([id, i, l]) => html`<button aria-pressed=${id === cur} aria-label=${l} title=${l} @click=${() => run(id)}>${ico(i, 19)}</button>`)}</div>`; },
+    /** A line of the flow. The moving light is drawn by _mPulses: it only shifts finished layers, so nothing is repainted. */
     _mWire(key, power, reversed, d, color, w = 2.5, thr = null) {
-      const c = this._config, st = this._wireState("m:" + key, power, reversed, thr), rate = Math.min(1, Math.abs(power || 0) / Math.max(100, c.flow_max_power ?? 5000)) * Math.max(0.1, c.flow_speed ?? 1), dur = 60 / Math.max(9, 260 * rate);
-      if (st.show) this._scheduleFlowTick();
-      return svg`<path class="mb" d=${d} style="stroke:${st.show ? color : "var(--m-line)"};stroke-opacity:${st.show ? 0.32 : 0.6}" stroke-width=${w}></path>${st.show ? svg`${c.reduce_effects ? nothing : svg`<path class="live mw mg ${st.reversed ? "rv" : ""}" data-speed=${dur} d=${d} style="stroke:${color};opacity:${st.fade === "out" ? 0 : 1}" stroke-width=${w + 5}></path>`}<path class="live mw ${st.reversed ? "rv" : ""} ${st.moving ? "" : "still"}" data-speed=${dur} d=${d} style="stroke:${color};opacity:${st.fade === "out" ? 0 : 1}" stroke-width=${w + 0.6}></path>` : nothing}`;
+      const c = this._config, st = this._wireState("m:" + key, power, reversed, thr);
+      if (st.show) {
+        this._scheduleFlowTick();
+        (this._mPl ||= []).push({ key, d, color, w, rev: st.reversed, out: st.fade === "out", still: !st.moving, v: Math.min(170, 34 + 191 * Math.sqrt(Math.min(1, Math.abs(power || 0) / Math.max(100, c.flow_max_power ?? 5000)))) * Math.max(0.1, c.flow_speed ?? 1) });
+      }
+      return svg`<path class="mb" d=${d} style="stroke:${st.show ? color : "var(--m-line)"};stroke-opacity:${st.show ? 0.32 : 0.6}" stroke-width=${w}></path>`;
+    },
+    /** Light pulses for all lines drawn since the last call; each straight stretch is a clipped strip with one gliding streak. */
+    _mPulses() {
+      const l = this._mPl || []; this._mPl = [];
+      return l.map((q) => {
+        let pt = wirePoints(q.d); if (q.rev) pt = pt.reverse();
+        const seg = pt.slice(1).map((b, i) => { const a = pt[i]; return { x: a[0], y: a[1], l: Math.hypot(b[0] - a[0], b[1] - a[1]), r: (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI }; }).filter((g) => g.l > 0.5), L = sum(seg.map((g) => g.l)), len = 30, gap = 40, h = q.w + 2.6, dl = ([...q.key].reduce((a, ch) => a + ch.charCodeAt(0), 0) * 0.37) % 1; let pre = 0;
+        if (L < 16) return nothing;
+        return html`<div class="pg" style="opacity:${q.out ? 0 : 1}">${seg.map((g) => { const a = -pre - len, z = L - pre + gap; pre += g.l; return html`<div class="pw" style="left:${g.x}px;top:${g.y}px;width:${g.l}px;transform:rotate(${g.r}deg)"><i class="live pu ${q.still ? "still" : ""}" data-speed=${(L + len + gap) / q.v} style="--k:${q.color};--a:${a}px;--z:${z}px;height:${h}px;margin-top:${-h / 2}px;animation-delay:${-dl}s"></i></div>`; })}</div>`;
+      });
     },
     _mNode({ key, x, y, icon, color, val, name, on, ring, badge, day, side, size = 56 }) {
       const ev = this._mEv(key);
@@ -164,7 +188,7 @@ export const MODERN = (() => {
           ${bat ? this._mWire("bat", x.bat, (x.bat || 0) > 0, `M${m + R} ${y2 + R}H${bx - R}`, BAT) : nothing}
           ${n ? this._mWire("devs", x.past ? 0 : total, false, `M${m} ${hy + 28}V${by}`, DEV, 2.5, 1) : nothing}
           ${act.l.map((d, i) => { const X = xs[i], s = Math.abs(X - m) < 8 ? 0 : X < m ? -1 : 1; return this._mWire("dev" + d.i, x.past ? 0 : d.w, false, s ? `M${m} ${by}H${X - s * 7}Q${X} ${by} ${X} ${by + 7}V${dy}` : `M${m} ${by}V${dy}`, d.color, 2.2, d.thr); })}
-        </svg>
+        </svg>${this._mPulses()}
         ${sun ? this._mNode({ key: "solar", x: m, y: 0, icon: "mdi:solar-power-variant", color: PV, val: x.past ? this._mK(x.daily.solar) : this._mW(v.solar), name: this._mT("sun"), on: on(v.solar), badge: on(v.solar) ? "mdi:arrow-down-bold" : "", day: x.past ? nothing : this._mDayOf(x, "solar"), side: "sd" }) : nothing}
         ${grid ? this._mNode({ key: "grid", x: gx, y: y2, icon: "mdi:transmission-tower", color: on(v.grid) ? gc : MUT, val: x.past ? this._mK(x.daily.gridIn) : this._mW(v.grid == null ? null : Math.abs(v.grid)), name: this._mT(on(v.grid) ? (out ? "feed" : "import") : "grid"), on: on(v.grid), badge: on(v.grid) ? (out ? "mdi:arrow-left-bold" : "mdi:arrow-right-bold") : "", day: this._mDayOf(x, "grid") }) : nothing}
         ${this._mNode({ key: "home", x: m, y: y2, icon: "mdi:home", color: INK, val: x.past ? this._mK(x.daily.home) : this._mW(x.home), name: this._mT("home"), on: true, ring: x.past ? "var(--m-line)" : this._mShareRing(x), day: this._mDayOf(x, "home") })}
@@ -201,7 +225,7 @@ export const MODERN = (() => {
         const src = this._houseImage(), ar = this._mAr?.src === src ? this._mAr.v : 1, h = H * Math.min(1, (c.house_image_scale ?? 100) / 100) * 0.94, w = Math.min(W * 0.78, h * ar), ph = w / ar, px = (W - w) / 2, py = (H - ph) / 2, at = (k) => { const a = this._anchor(k, "left") || DEFAULT_ANCHORS[k]; return [px + (a.x / 100) * w, py + (a.y / 100) * ph]; };
         const g = at("grid"), s = at("solar"), b = at("battery"), L = Math.max(16, Math.min(px * 0.55, 40)), RR = W - L;
         return html`<div class="scn own" style="height:${H}px"><img src=${src} alt="" style="left:${px}px;top:${py}px;width:${w}px;height:${ph}px" @load=${(e) => { const r = e.target.naturalWidth / e.target.naturalHeight || 1; if (this._mAr?.src !== src || Math.abs(this._mAr.v - r) > 0.01) { this._mAr = { src, v: r }; this.requestUpdate(); } }} />
-          <svg class="fs" width=${W} height=${H}>${this._src("grid").entities.length ? this._mWire("hgrid", v.grid, out, `M${L} 50V${g[1]}H${g[0]}`, gc, 3) : nothing}${c.solar_power ? this._mWire("hsun", v.solar, false, `M${RR} 50V${s[1]}H${s[0]}`, PV, 3) : nothing}${this._src("battery").entities.length ? this._mWire("hbat", x.bat, (x.bat || 0) < 0, `M${RR} ${H - 50}V${b[1]}H${b[0]}`, BAT, 3) : nothing}</svg>${chips}</div>`;
+          <svg class="fs" width=${W} height=${H}>${this._src("grid").entities.length ? this._mWire("hgrid", v.grid, out, `M${L} 50V${g[1]}H${g[0]}`, gc, 3) : nothing}${c.solar_power ? this._mWire("hsun", v.solar, false, `M${RR} 50V${s[1]}H${s[0]}`, PV, 3) : nothing}${this._src("battery").entities.length ? this._mWire("hbat", x.bat, (x.bat || 0) < 0, `M${RR} ${H - 50}V${b[1]}H${b[0]}`, BAT, 3) : nothing}</svg>${this._mPulses()}${chips}</div>`;
       }
       const id = "h" + this._uid, lvl = v.soc == null ? 0.6 : Math.max(0.04, Math.min(1, v.soc / 100)), win = night || !on(v.solar) ? "#ffd98a" : "#cfe6f7";
       return html`<div class="scn ${night ? "nt" : ""}" style="height:${H}px"><svg width="100%" height="100%" viewBox="0 0 372 292" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -214,7 +238,7 @@ export const MODERN = (() => {
         <rect x="142" y="170" width="28" height="26" rx="2" fill=${win}></rect><rect x="180" y="170" width="28" height="26" rx="2" fill=${win}></rect><rect x="222" y="178" width="24" height="60" rx="2" fill="#5c4a3c"></rect><path d="M156 170V196M142 183H170M194 170V196M180 183H208" stroke="#7d715c" stroke-width="1.5"></path>
         ${this._src("battery").entities.length || c.battery_soc ? svg`<rect x="282" y="184" width="30" height="52" rx="5" fill="var(--wl1)"></rect><rect x="288" y="191" width="18" height="38" rx="3" fill="#1c2430"></rect><rect x="288" y=${191 + 38 * (1 - lvl)} width="18" height=${38 * lvl} rx="3" fill="#62d18c"></rect>${this._mWire("sbat", x.bat, (x.bat || 0) > 0, "M262 214H282", BAT, 3)}` : nothing}
         ${this._mWire("sgrid", v.grid, out, "M64 148V196H128", gc, 3)}${c.solar_power && !night ? this._mWire("ssun", v.solar, false, "M290 56L246 112", PV, 3) : nothing}
-      </svg>${chips}</div>`;
+      </svg><div class="ps" style="transform:translate(${(W - 372 * Math.max(W / 372, H / 292)) / 2}px,${(H - 292 * Math.max(W / 372, H / 292)) / 2}px) scale(${Math.max(W / 372, H / 292)})">${this._mPulses()}</div>${chips}</div>`;
     },
     _mFlow(x, W) { const f = this._mGet("flow"); return f === "bars" ? this._mBars(x, W) : f === "house" ? html`${this._mHouse(x, W)}${this._mDays(x)}` : this._mRings(x, W); },
     _mFlowSwitch() { return this._mIcons([["rings", "mdi:transit-connection-variant", this._mT("rings")], ["bars", "mdi:view-stream", this._mT("bars")], ["house", "mdi:home-outline", this._mT("house")]], this._mGet("flow"), (v) => this._mSet("flow", v)); },
@@ -490,7 +514,8 @@ export const MODERN = (() => {
     .m .nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0 12px; } .m .seg, .m .isw { display: inline-flex; border-radius: 18px; padding: 3px; background: var(--m-trk); max-width: 100%; } .m .seg button { height: 30px; padding: 0 13px; border-radius: 15px; font-size: 12.5px; font-weight: 580; color: var(--m-mut); white-space: nowrap; } .m .isw button { width: 34px; height: 30px; border-radius: 15px; display: grid; place-items: center; color: var(--m-mut); } .m [aria-pressed="true"] { background: var(--m-btn) !important; color: var(--m-ink) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-ink) 14%, transparent); }
     .m > .seg, .m .p > .seg, .m .ed > .seg, .m .mdev > .seg { display: flex; width: max-content; margin: 8px auto 4px; }
     .m .fw { position: relative; margin: 0 0 6px; } .m .fs { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; } .m .mb { fill: none; stroke-linecap: round; transition: stroke 0.6s; }
-    .m .live.mw { stroke-dasharray: 18 42; animation: mflow 1s linear infinite; stroke-linecap: round; fill: none; } .m .live.mw.rv { animation-direction: reverse; } .m .live.mg { stroke-opacity: 0.22; } .m .live.still { animation-play-state: paused; } @keyframes mflow { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+    .m .pg { transition: opacity 0.6s; pointer-events: none; } .m .ps { position: absolute; left: 0; top: 0; width: 372px; height: 292px; transform-origin: 0 0; pointer-events: none; } .m .pw { position: absolute; height: 16px; margin-top: -8px; transform-origin: 0 50%; overflow: hidden; contain: strict; } .m .live.pu { position: absolute; left: 0; top: 50%; width: 30px; border-radius: 6px; background: linear-gradient(90deg, transparent, var(--k) 78%, var(--hd, #fff)); will-change: transform; animation: mgo 1s linear infinite; } .m .live.still { animation-play-state: paused; } @keyframes mgo { from { transform: translateX(var(--a)); } to { transform: translateX(var(--z)); } }
+    :host([data-design="light"]) .m .pu, :host([data-design="frosted_light"]) .m .pu { --hd: color-mix(in srgb, var(--k) 72%, #000); }
     .m .nd { position: absolute; width: 110px; margin-left: -55px; display: grid; justify-items: center; text-align: center !important; line-height: 1.2; touch-action: manipulation; } .m .nt { display: grid; justify-items: center; } .m .nd b { font-size: 13.5px; font-weight: 680; margin-top: 4px; } .m .nd small { font-size: 11.5px; white-space: nowrap; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
     .m .ci { position: relative; width: var(--z); height: var(--z); border-radius: 50%; display: grid; place-items: center; color: var(--m-mut); box-shadow: inset 0 0 0 2px var(--m-line); transition: box-shadow 0.3s, color 0.3s, transform 0.12s; } .m .nd.on .ci { color: var(--k); box-shadow: inset 0 0 0 2px var(--k), 0 0 14px color-mix(in srgb, var(--k) 34%, transparent); } .m.calm .nd.on .ci { box-shadow: inset 0 0 0 2px var(--k); } .m .nd:active .ci { transform: scale(0.94); }
     .m .ci.rg, .m .nd.on .ci.rg { box-shadow: none; color: var(--k); } .m .ci.rg::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ring); -webkit-mask: radial-gradient(circle, transparent calc(var(--z) / 2 - 4.5px), #000 calc(var(--z) / 2 - 3.5px)); mask: radial-gradient(circle, transparent calc(var(--z) / 2 - 4.5px), #000 calc(var(--z) / 2 - 3.5px)); }
@@ -517,7 +542,7 @@ export const MODERN = (() => {
     .m .ed { padding: 16px 2px 0; } .m .etop { color: var(--m-mut); } .m .ed h1 { font-size: clamp(72px, 25cqw, 108px); line-height: 1; font-weight: 200; letter-spacing: -5px; margin: 12px 0 6px; } .m .ed h1 em { font-style: normal; font-size: 27px; letter-spacing: 0; margin-left: 12px; color: var(--m-mut); } .m .ed p { font-size: 17px; line-height: 1.45; font-weight: 300; margin: 0 0 14px; } .m .e3 { display: grid; margin: 16px 0 8px; } .m .e3 b { display: block; font-size: 17px; font-weight: 500; } .m .e3 span { font-size: 12px; color: var(--m-mut); }
     .m .el { margin-top: 6px; } .m .el button { width: 100%; display: grid; grid-template-columns: 8px minmax(0, 116px) 1fr 66px 48px; align-items: center; gap: 8px; height: 36px; font-size: 13.5px; border-top: 1px solid color-mix(in srgb, var(--m-ink) 9%, transparent); } .m .el i { width: 8px; height: 8px; border-radius: 50%; } .m .el span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .m .el u { height: 3px; } .m .el s { display: block; height: 3px; border-radius: 2px; } .m .el b { font-weight: 500; text-align: right; } .m .el em { font-style: normal; color: var(--m-mut); text-align: right; }
     .m .datebar { padding: 4px 0; } .m .datebar select, .m .dnav, .m .dlabel, .m .dtoday, .m .ddate { border: 0 !important; border-radius: 18px; height: 34px; background: var(--m-trk) !important; } .m .dnav { width: 34px; text-align: center !important; } .m .dlabel ha-icon, .m .dtoday { color: var(--m-out) !important; } .m .ranges { justify-content: center; } .m .rng { border-radius: 12px; padding: 5px 11px; border: 0; background: none !important; font-size: 12px; } .m .rng.on { background: var(--m-btn) !important; color: var(--m-ink); }
-    @media (prefers-reduced-motion: reduce) { .m *, .m .live.mw { animation: none !important; transition: none !important; } }
+    @media (prefers-reduced-motion: reduce) { .m * { animation: none !important; transition: none !important; } .m .pg { display: none; } }
 
     /* classic layout in the colours and shapes of Rondo (classic_look: rondo) */
     ha-card.rl { --rl-t: color-mix(in srgb, var(--primary-text-color) 8%, transparent); --rl-b: color-mix(in srgb, var(--primary-text-color) 14%, transparent); }

@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.2.0
+
+- Neue Flussanimation beim Aufbau „Modern“: ein Lichtimpuls gleitet auf jeder Leitung zum Ziel, mehr Leistung läuft schneller. Gilt für Ringe, Haus und eigenes Hausbild.
+- Deutlich weniger Rechenlast: es werden nur noch fertige Bildteile verschoben, statt alle Linien ständig neu zu zeichnen.
+
 ## v2.1.1
 
 - Die empfohlenen Startzeiten stehen nur noch auf der Preis-Seite auf der Kurve, nicht mehr in der Übersicht.
